@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analytics Lab — The Athlete's Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,600;0,700;1,300&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a; --bg2: #111111; --bg3: #161616; --bg4: #0d0d0d;
+    --accent: #b8f53a; --accent2: #7dde00;
+    --white: #f0f0f0; --border: rgba(184,245,58,0.15);
+    --mono: 'JetBrains Mono', monospace;
+    --term-bg: #050505; --term-green: #b8f53a; --term-dim: #3d5c00;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--white); font-family: 'Barlow', sans-serif; overflow-x: hidden; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 48px;
+    background: rgba(10,10,10,0.9); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px; color: var(--accent); }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    color: var(--white); text-decoration: none;
+    font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+    opacity: 0.7; transition: opacity 0.2s, color 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.active { opacity: 1; color: var(--accent); }
+
+  .page-hero {
+    padding: 160px 48px 80px; background: var(--bg2);
+    border-bottom: 1px solid var(--border); position: relative; overflow: hidden;
+  }
+  .hero-bg-text {
+    position: absolute; right: -20px; top: 50%; transform: translateY(-50%);
+    font-family: 'Bebas Neue', sans-serif; font-size: 240px; line-height: 1;
+    color: rgba(184,245,58,0.03); letter-spacing: -8px; user-select: none; white-space: nowrap;
+  }
+  .page-hero-inner { position: relative; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 32px; }
+  .page-tag { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 16px; }
+  .page-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(56px, 8vw, 110px); line-height: 0.9; letter-spacing: 2px; }
+  .page-title span { color: var(--accent); }
+  .page-intro { max-width: 400px; font-size: 15px; line-height: 1.8; opacity: 0.6; font-weight: 300; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(184,245,58,0.08); border: 1px solid var(--border);
+    padding: 8px 16px; border-radius: 2px; margin-top: 16px;
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent);
+  }
+  .badge-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+
+  .divider { height: 1px; background: var(--border); margin: 0 48px; }
+
+  /* SIMULATOR MAIN */
+  .simulator-section { padding: 80px 48px; background: var(--bg); }
+  .sim-layout { display: grid; grid-template-columns: 380px 1fr; gap: 2px; align-items: start; }
+
+  /* CONTROL PANEL */
+  .control-panel {
+    background: var(--bg3); border: 1px solid var(--border);
+    padding: 36px 32px; position: sticky; top: 90px;
+  }
+  .panel-title {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--accent);
+    margin-bottom: 32px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+  }
+  .control-group { margin-bottom: 28px; }
+  .control-label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700;
+    margin-bottom: 12px; opacity: 0.7;
+  }
+  .control-val { color: var(--accent); font-family: var(--mono); font-size: 13px; }
+
+  /* Sport Select */
+  .sport-select { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .sport-btn {
+    background: var(--bg2); border: 1px solid var(--border);
+    padding: 12px 8px; cursor: pointer; text-align: center;
+    font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700;
+    color: var(--white); transition: all 0.2s;
+  }
+  .sport-btn:hover { border-color: rgba(184,245,58,0.4); }
+  .sport-btn.active { background: rgba(184,245,58,0.12); border-color: var(--accent); color: var(--accent); }
+  .sport-btn .sbtn-emoji { display: block; font-size: 20px; margin-bottom: 6px; }
+
+  /* Range Inputs */
+  .range-wrap { position: relative; }
+  input[type="range"] {
+    width: 100%; height: 4px; appearance: none;
+    background: rgba(255,255,255,0.1); border-radius: 2px; outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--accent); cursor: pointer;
+    box-shadow: 0 0 10px rgba(184,245,58,0.4);
+  }
+
+  /* Number Input */
+  .num-input {
+    width: 100%; background: var(--bg2); border: 1px solid var(--border);
+    color: var(--white); padding: 12px 16px;
+    font-family: var(--mono); font-size: 14px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .num-input:focus { border-color: rgba(184,245,58,0.5); }
+
+  /* Checkboxes */
+  .checkbox-group { display: flex; flex-direction: column; gap: 10px; }
+  .checkbox-item { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .checkbox-item input { display: none; }
+  .checkbox-box {
+    width: 16px; height: 16px; border: 1px solid var(--border);
+    background: var(--bg2); flex-shrink: 0; position: relative;
+    transition: all 0.15s; cursor: pointer;
+  }
+  .checkbox-item input:checked + .checkbox-box {
+    background: var(--accent); border-color: var(--accent);
+  }
+  .checkbox-item input:checked + .checkbox-box::after {
+    content: '✓'; position: absolute; top: -2px; left: 2px;
+    font-size: 11px; color: #0a0a0a; font-weight: 700;
+  }
+  .checkbox-text { font-size: 13px; font-weight: 600; opacity: 0.75; }
+
+  /* RUN BUTTON */
+  .run-btn {
+    width: 100%; padding: 16px; margin-top: 8px;
+    background: var(--accent); color: #0a0a0a;
+    font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px;
+    border: none; cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .run-btn:hover { background: var(--accent2); transform: translateY(-2px); }
+  .run-btn:active { transform: translateY(0); }
+  .run-btn:disabled { background: var(--term-dim); color: #0a0a0a; cursor: not-allowed; transform: none; }
+
+  /* ANIMATION PANEL */
+  .anim-panel { background: var(--bg3); border: 1px solid var(--border); display: flex; flex-direction: column; }
+  .anim-header {
+    display: flex; align-items: center; justify-content: space-between; padding: 14px 20px;
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+  }
+  .anim-header-left { display: flex; align-items: center; gap: 8px; }
+  .term-dot { width: 11px; height: 11px; border-radius: 50%; }
+  .term-dot-r { background: #ff5f57; }
+  .term-dot-y { background: #febc2e; }
+  .term-dot-g { background: var(--accent); animation: pulse 1.5s infinite; }
+  .anim-sport-label { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-left: 8px; }
+
+  .anim-canvas-wrap {
+    position: relative; flex: 1; min-height: 460px;
+    background: #050505; overflow: hidden;
+  }
+  .anim-canvas-wrap canvas { display: block; width: 100%; height: 100%; }
+
+  /* Stat overlay on animation */
+  .anim-stats-overlay {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    display: flex; gap: 0; border-top: 1px solid var(--border);
+    background: rgba(5,5,5,0.85); backdrop-filter: blur(8px);
+  }
+  .anim-stat {
+    flex: 1; padding: 14px 20px; border-right: 1px solid var(--border);
+    text-align: center;
+  }
+  .anim-stat:last-child { border-right: none; }
+  .anim-stat-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: rgba(184,245,58,0.4); margin-bottom: 4px; }
+  .anim-stat-val { font-family: var(--mono); font-size: 18px; font-weight: 600; color: var(--accent); }
+
+  /* Sport description strip */
+  .anim-desc-strip {
+    padding: 20px 24px; background: var(--bg3); border-top: 1px solid var(--border);
+  }
+  .anim-desc-sport { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 2px; color: var(--accent); line-height: 1; }
+  .anim-desc-text { font-size: 13px; line-height: 1.7; opacity: 0.5; margin-top: 6px; max-width: 520px; }
+
+  /* Legacy term-result kept for any leftover ref */
+  .term-result {
+    margin-top: 16px; padding: 20px;
+    border: 1px solid var(--border); background: rgba(184,245,58,0.03);
+  }
+
+  /* HISTORY LOG */
+  .history-section { padding: 0 48px 80px; background: var(--bg); }
+  .history-label { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 20px; }
+  .history-list { display: flex; flex-direction: column; gap: 2px; }
+  .history-item {
+    background: var(--bg3); border: 1px solid var(--border); padding: 16px 24px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 12px; opacity: 0.7;
+  }
+  .history-item:first-child { opacity: 1; border-color: rgba(184,245,58,0.3); }
+  .history-sport { color: var(--accent); font-weight: 600; }
+  .history-outcome { font-weight: 600; }
+  .history-time { opacity: 0.4; font-size: 11px; }
+
+  footer {
+    padding: 48px; display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--border);
+  }
+  .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 3px; color: var(--accent); }
+  .footer-links { display: flex; gap: 24px; list-style: none; }
+  .footer-links a { color: var(--white); text-decoration: none; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.4; transition: opacity 0.2s; }
+  .footer-links a:hover { opacity: 1; }
+
+  @media (max-width: 960px) {
+    nav { padding: 16px 24px; }
+    .page-hero, .simulator-section, .history-section { padding-left: 24px; padding-right: 24px; }
+    .sim-layout { grid-template-columns: 1fr; }
+    .control-panel { position: static; }
+    .divider { margin: 0 24px; }
+    footer { flex-direction: column; gap: 20px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">PLAYBOOK</div>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="sports.html">Sports</a></li>
+    <li><a href="comparison.html">Compare</a></li>
+    <li><a href="simulator.html" class="active">Analytics Lab</a></li>
+  </ul>
+</nav>
+
+<div class="page-hero">
+  <div class="hero-bg-text">SIMULATE</div>
+  <div class="page-hero-inner">
+    <div>
+      <div class="page-tag">The Amaze Me Factor</div>
+      <div class="page-title">ANALYTICS<br><span>LAB</span></div>
+      <div class="badge"><div class="badge-dot"></div>Animations Live</div>
+    </div>
+    <p class="page-intro">Watch each sport come to life. Pick a sport, dial in your player's speed, power, and stamina — and see how those numbers shape the action in real time.</p>
+  </div>
+</div>
+
+<section class="simulator-section">
+  <div class="sim-layout">
+
+    <!-- CONTROL PANEL -->
+    <div class="control-panel">
+      <div class="panel-title">// simulation_config.py</div>
+
+      <div class="control-group">
+        <div class="control-label">Sport</div>
+        <div class="sport-select">
+          <button class="sport-btn active" data-sport="lacrosse" onclick="setSport('lacrosse',this)">
+            <span class="sbtn-emoji">🥍</span>LACROSSE
+          </button>
+          <button class="sport-btn" data-sport="soccer" onclick="setSport('soccer',this)">
+            <span class="sbtn-emoji">⚽</span>SOCCER
+          </button>
+          <button class="sport-btn" data-sport="basketball" onclick="setSport('basketball',this)">
+            <span class="sbtn-emoji">🏀</span>BBALL
+          </button>
+          <button class="sport-btn" data-sport="football" onclick="setSport('football',this)">
+            <span class="sbtn-emoji">🏈</span>FOOTBALL
+          </button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>Player Speed</span>
+          <span class="control-val" id="speed-val">75</span>
+        </div>
+        <input type="range" id="speed" min="40" max="100" value="75"
+          oninput="document.getElementById('speed-val').textContent=this.value">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span id="power-label">Shot Power (mph)</span>
+          <span class="control-val" id="power-val">82</span>
+        </div>
+        <input type="range" id="power" min="30" max="100" value="82"
+          oninput="document.getElementById('power-val').textContent=this.value">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>Player Stamina</span>
+          <span class="control-val" id="stamina-val">70</span>
+        </div>
+        <input type="range" id="stamina" min="10" max="100" value="70"
+          oninput="document.getElementById('stamina-val').textContent=this.value">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>Game Minute</span>
+          <span class="control-val" id="minute-val">45</span>
+        </div>
+        <input type="range" id="minute" min="1" max="60" value="45"
+          oninput="document.getElementById('minute-val').textContent=this.value">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">Player Number</div>
+        <input type="number" class="num-input" id="player-num" value="22" min="1" max="99">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label" style="margin-bottom:14px">Conditions</div>
+        <div class="checkbox-group">
+          <label class="checkbox-item">
+            <input type="checkbox" id="chk-pressure">
+            <div class="checkbox-box"></div>
+            <span class="checkbox-text">Defender Closing In</span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="chk-tired">
+            <div class="checkbox-box"></div>
+            <span class="checkbox-text">Player Fatigued</span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="chk-crunchtime" checked>
+            <div class="checkbox-box"></div>
+            <span class="checkbox-text">Crunch Time</span>
+          </label>
+        </div>
+      </div>
+
+      <button class="run-btn" id="run-btn" onclick="triggerPlay()">
+        ▶ TRIGGER PLAY
+      </button>
+    </div>
+
+    <!-- ANIMATION PANEL -->
+    <div class="anim-panel">
+      <div class="anim-header">
+        <div class="anim-header-left">
+          <div class="term-dot term-dot-r"></div>
+          <div class="term-dot term-dot-y"></div>
+          <div class="term-dot term-dot-g"></div>
+          <span class="anim-sport-label" id="anim-sport-label">🥍 Lacrosse</span>
+        </div>
+        <span style="font-family:var(--mono);font-size:10px;opacity:0.35;letter-spacing:2px;">LIVE PREVIEW</span>
+      </div>
+      <div class="anim-canvas-wrap">
+        <canvas id="sport-canvas"></canvas>
+        <div class="anim-stats-overlay">
+          <div class="anim-stat"><div class="anim-stat-label">Speed</div><div class="anim-stat-val" id="ov-speed">75</div></div>
+          <div class="anim-stat"><div class="anim-stat-label" id="ov-power-lbl">Shot Power</div><div class="anim-stat-val" id="ov-power">82</div></div>
+          <div class="anim-stat"><div class="anim-stat-label">Stamina</div><div class="anim-stat-val" id="ov-stamina">70</div></div>
+          <div class="anim-stat"><div class="anim-stat-label">Minute</div><div class="anim-stat-val" id="ov-minute">45</div></div>
+        </div>
+      </div>
+      <div class="anim-desc-strip">
+        <div class="anim-desc-sport" id="anim-desc-sport">LACROSSE</div>
+        <div class="anim-desc-text" id="anim-desc-text">The fastest sport on two feet. Watch the player accelerate, dodge, and unleash — speed and shot power drive every outcome on the field.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<footer>
+  <div class="footer-logo">PLAYBOOK</div>
+  <ul class="footer-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="sports.html">Sports</a></li>
+    <li><a href="comparison.html">Compare</a></li>
+    <li><a href="simulator.html">Lab</a></li>
+  </ul>
+  <div style="font-size:11px; letter-spacing:2px; text-transform:uppercase; opacity:0.25;">AP CSP Project</div>
+</footer>
+
+<script>
+  let currentSport = 'lacrosse';
+  const canvas = document.getElementById('sport-canvas');
+  const ctx = canvas.getContext('2d');
+  let animFrame;
+  let t = 0;
+  let playTriggered = false;
+  let playT = 0;
+
+  const ACCENT = '#b8f53a';
+  const DIM = 'rgba(184,245,58,0.15)';
+  const WHITE = '#f0f0f0';
+
+  function resize() {
+    const wrap = canvas.parentElement;
+    canvas.width = wrap.clientWidth;
+    canvas.height = wrap.clientHeight;
+  }
+  window.addEventListener('resize', () => { resize(); });
+  resize();
+
+  function getParams() {
+    return {
+      speed:   parseInt(document.getElementById('speed').value),
+      power:   parseInt(document.getElementById('power').value),
+      stamina: parseInt(document.getElementById('stamina').value),
+      minute:  parseInt(document.getElementById('minute').value),
+      pressure: document.getElementById('chk-pressure').checked,
+      tired:   document.getElementById('chk-tired').checked,
+      crunch:  document.getElementById('chk-crunchtime').checked,
+    };
+  }
+
+  function updateOverlay(p) {
+    document.getElementById('ov-speed').textContent = p.speed;
+    document.getElementById('ov-power').textContent = p.power;
+    document.getElementById('ov-stamina').textContent = p.stamina;
+    document.getElementById('ov-minute').textContent = p.minute;
+  }
+
+  // ── UTILS ──────────────────────────────────────────────
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+  function easeInOut(t) { return t < 0.5 ? 2*t*t : -1+(4-2*t)*t; }
+
+  // Draw a stick figure at (x,y), scale s, angle of body lean
+  function drawStick(x, y, s, lean, legPhase, color, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha ?? 1;
+    ctx.strokeStyle = color || ACCENT;
+    ctx.lineCap = 'round';
+
+    const lw = s * 0.06;
+    ctx.lineWidth = lw;
+
+    // Head
+    ctx.beginPath();
+    ctx.arc(x, y - s*0.85, s*0.14, 0, Math.PI*2);
+    ctx.stroke();
+
+    // Body
+    ctx.save();
+    ctx.translate(x, y - s*0.55);
+    ctx.rotate(lean);
+    ctx.beginPath(); ctx.moveTo(0, -s*0.28); ctx.lineTo(0, s*0.18); ctx.stroke();
+
+    // Arms
+    const armSwing = Math.sin(legPhase) * 0.35;
+    ctx.beginPath();
+    ctx.moveTo(0, -s*0.15);
+    ctx.lineTo(-s*0.28 * Math.cos(armSwing), -s*0.05 + s*0.18*Math.sin(armSwing));
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, -s*0.15);
+    ctx.lineTo(s*0.28 * Math.cos(armSwing), -s*0.05 - s*0.18*Math.sin(armSwing));
+    ctx.stroke();
+
+    // Legs
+    const hipX = 0, hipY = s*0.18;
+    const lLeg = Math.sin(legPhase) * 0.5;
+    const rLeg = -Math.sin(legPhase) * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(hipX, hipY);
+    ctx.lineTo(hipX - s*0.18*Math.sin(lLeg), hipY + s*0.3*Math.cos(lLeg));
+    ctx.lineTo(hipX - s*0.22*Math.sin(lLeg), hipY + s*0.5*Math.cos(lLeg));
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(hipX, hipY);
+    ctx.lineTo(hipX - s*0.18*Math.sin(rLeg), hipY + s*0.3*Math.cos(rLeg));
+    ctx.lineTo(hipX - s*0.22*Math.sin(rLeg), hipY + s*0.5*Math.cos(rLeg));
+    ctx.stroke();
+
+    ctx.restore(); // undo lean
+    ctx.restore();
+  }
+
+  // Draw field grid lines
+  function drawGrid(color, density) {
+    ctx.strokeStyle = color || DIM;
+    ctx.lineWidth = 0.5;
+    const W = canvas.width, H = canvas.height;
+    for (let x = 0; x < W; x += density) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = 0; y < H; y += density) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+  }
+
+  // ── LACROSSE ANIMATION ──────────────────────────────────
+  function drawLacrosse(p, t, playT) {
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Background
+    ctx.fillStyle = '#050505';
+    ctx.fillRect(0, 0, W, H);
+    drawGrid(DIM, 40);
+
+    // Field lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, H*0.72); ctx.lineTo(W, H*0.72); ctx.stroke();
+
+    const speedN = (p.speed - 40) / 60; // 0-1
+    const powerN = (p.power - 30) / 70;
+    const fatigue = p.tired ? 0.6 : 1.0;
+    const staminaN = p.stamina / 100;
+
+    // Player runs from left, ball arc, goal on right
+    const goalX = W * 0.85;
+    const goalY = H * 0.38;
+    const goalW = 44, goalH = 32;
+
+    // Draw goal post
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.rect(goalX - goalW/2, goalY - goalH/2, goalW, goalH);
+    ctx.stroke();
+    // crossbar
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+    ctx.lineWidth = 1;
+    for (let i = 1; i < 4; i++) {
+      ctx.beginPath(); ctx.moveTo(goalX - goalW/2, goalY - goalH/2 + i*(goalH/4));
+      ctx.lineTo(goalX + goalW/2, goalY - goalH/2 + i*(goalH/4)); ctx.stroke();
+    }
+
+    // Player position: paces back and forth when no play, rushes during play
+    let playerX, playerY, legPhase, lean;
+    const baseY = H * 0.68;
+
+    if (playT > 0) {
+      // Rush toward goal
+      const rushProgress = Math.min(playT / 0.55, 1);
+      const ep = easeOut(rushProgress);
+      playerX = lerp(W * 0.18, W * 0.6, ep);
+      playerY = baseY - Math.sin(rushProgress * Math.PI) * H * 0.04;
+      legPhase = rushProgress * Math.PI * 6 * (speedN * 0.6 + 0.4) * fatigue;
+      lean = 0.25 * (1 - ep);
+    } else {
+      // Idle patrol
+      const cycle = (t * 0.4 * speedN * fatigue) % (Math.PI * 2);
+      playerX = W * 0.18 + Math.sin(cycle * 0.5) * W * 0.06;
+      playerY = baseY;
+      legPhase = t * 2.5 * speedN * fatigue;
+      lean = Math.sin(cycle) * 0.08;
+    }
+
+    const scale = H * 0.18;
+    drawStick(playerX, playerY, scale, lean, legPhase, ACCENT);
+
+    // Lacrosse stick (arm extension to right)
+    ctx.save();
+    ctx.translate(playerX + scale*0.28, playerY - scale*0.55);
+    ctx.rotate(playT > 0.5 ? -0.9 : 0.2 + Math.sin(t*1.5)*0.1);
+    ctx.strokeStyle = WHITE;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(scale*0.55, -scale*0.1); ctx.stroke();
+    // Stick head
+    ctx.strokeStyle = ACCENT;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(scale*0.55, -scale*0.1, scale*0.07, scale*0.04, 0, 0, Math.PI*2); ctx.stroke();
+    ctx.restore();
+
+    // Ball in flight during play
+    if (playT > 0.5) {
+      const shotT = Math.min((playT - 0.5) / 0.5, 1);
+      const ep2 = easeOut(shotT);
+      const bx = lerp(playerX + scale*0.4, goalX, ep2);
+      const by = lerp(playerY - scale*0.4, goalY + (Math.random() < powerN ? 0 : goalH), ep2 - Math.sin(ep2 * Math.PI) * 0.3);
+
+      ctx.beginPath();
+      ctx.arc(bx, by, 5, 0, Math.PI*2);
+      ctx.fillStyle = WHITE;
+      ctx.fill();
+
+      // Trail
+      for (let i = 1; i <= 5; i++) {
+        const trailT = Math.max(0, ep2 - i * 0.06);
+        const tx2 = lerp(playerX + scale*0.4, goalX, trailT);
+        const ty2 = lerp(playerY - scale*0.4, goalY, trailT - Math.sin(trailT * Math.PI) * 0.3);
+        ctx.beginPath();
+        ctx.arc(tx2, ty2, 5 - i*0.7, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(184,245,58,${0.15 - i*0.025})`;
+        ctx.fill();
+      }
+
+      // GOAL flash
+      if (shotT > 0.95 && powerN > 0.5) {
+        ctx.fillStyle = `rgba(184,245,58,${(1-shotT)*4 * 0.4})`;
+        ctx.fillRect(goalX - goalW/2, goalY - goalH/2, goalW, goalH);
+        ctx.fillStyle = ACCENT;
+        ctx.font = `bold ${H*0.06}px 'Bebas Neue', sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.globalAlpha = Math.min(1, (shotT-0.95)*20);
+        ctx.fillText('GOAL!', goalX, goalY - goalH);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // Defender (if pressure checked)
+    if (p.pressure) {
+      const defX = playerX + scale * 0.8 + Math.sin(t * 1.2) * 12;
+      const defY = baseY;
+      drawStick(defX, defY, scale * 0.9, -0.15, t * 2 * speedN, 'rgba(255,80,80,0.8)');
+    }
+
+    // Stamina / fatigue particles
+    if (p.tired) {
+      for (let i = 0; i < 4; i++) {
+        const px2 = playerX + Math.cos(t * 1.3 + i * 1.5) * 18;
+        const py2 = playerY - scale*0.7 + Math.sin(t + i) * 8 - (t * 10 % 30);
+        ctx.beginPath(); ctx.arc(px2, py2, 2, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(255,200,50,${0.3 + Math.sin(t+i)*0.2})`; ctx.fill();
+      }
+    }
+
+    // Labels
+    ctx.fillStyle = 'rgba(184,245,58,0.3)';
+    ctx.font = `600 10px 'Barlow', sans-serif`;
+    ctx.letterSpacing = '2px';
+    ctx.textAlign = 'left';
+    ctx.fillText(`SPD ${p.speed}  |  PWR ${p.power}mph  |  STAM ${p.stamina}  |  MIN ${p.minute}`, 16, 24);
+  }
+
+  // ── SOCCER ANIMATION ──────────────────────────────────
+  function drawSoccer(p, t, playT) {
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.fillStyle = '#050a05';
+    ctx.fillRect(0, 0, W, H);
+    drawGrid('rgba(0,60,0,0.3)', 40);
+
+    const speedN = (p.speed - 40) / 60;
+    const powerN = (p.power - 30) / 70;
+    const staminaN = p.stamina / 100;
+
+    // Pitch lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+    ctx.lineWidth = 1;
+    // Center circle
+    ctx.beginPath(); ctx.arc(W*0.25, H*0.65, H*0.15, 0, Math.PI*2); ctx.stroke();
+    // Penalty box
+    ctx.beginPath(); ctx.rect(W*0.68, H*0.42, W*0.28, H*0.44); ctx.stroke();
+    // Goal box
+    ctx.beginPath(); ctx.rect(W*0.82, H*0.49, W*0.15, H*0.3); ctx.stroke();
+
+    // Goal
+    const gx = W*0.92, gy = H*0.45, gw = 20, gh = H*0.22;
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.rect(gx-gw/2, gy, gw, gh); ctx.stroke();
+    // Net lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 0.5;
+    for (let i=1;i<5;i++){
+      ctx.beginPath(); ctx.moveTo(gx-gw/2, gy + i*(gh/5)); ctx.lineTo(gx+gw/2, gy + i*(gh/5)); ctx.stroke();
+    }
+
+    // Player
+    const baseY = H * 0.75;
+    let playerX, playerY, lean, legPhase;
+    if (playT > 0) {
+      const ep = easeOut(Math.min(playT/0.5, 1));
+      playerX = lerp(W*0.22, W*0.72, ep);
+      playerY = baseY - Math.sin(ep*Math.PI)*H*0.03;
+      legPhase = ep * Math.PI * 5 * speedN;
+      lean = 0.3*(1-ep);
+    } else {
+      playerX = W*0.22 + Math.sin(t*0.3)*W*0.05;
+      playerY = baseY;
+      legPhase = t * 2.2 * speedN;
+      lean = Math.sin(t*0.5)*0.06;
+    }
+    const scale = H * 0.17;
+    drawStick(playerX, playerY, scale, lean, legPhase, ACCENT);
+
+    // Dribbling ball at feet
+    let ballX, ballY;
+    if (playT > 0.45) {
+      const shotT = Math.min((playT-0.45)/0.55, 1);
+      const ep2 = easeOut(shotT);
+      ballX = lerp(playerX+scale*0.1, gx, ep2);
+      ballY = lerp(playerY - scale*0.55, gy + gh*0.5, ep2 - Math.sin(ep2*Math.PI)*0.25);
+
+      // Trail
+      for (let i=1;i<=5;i++) {
+        const trT = Math.max(0, ep2 - i*0.07);
+        const tbx = lerp(playerX+scale*0.1, gx, trT);
+        const tby = lerp(playerY - scale*0.55, gy + gh*0.5, trT - Math.sin(trT*Math.PI)*0.25);
+        ctx.beginPath(); ctx.arc(tbx, tby, 6-i*0.8, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(255,255,255,${0.12-i*0.02})`; ctx.fill();
+      }
+
+      // Goal net flash
+      if (shotT > 0.95 && powerN > 0.45) {
+        ctx.fillStyle = `rgba(184,245,58,${(1-shotT)*4*0.35})`;
+        ctx.fillRect(gx-gw/2, gy, gw, gh);
+        ctx.fillStyle = ACCENT;
+        ctx.font = `bold ${H*0.055}px 'Bebas Neue', sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.globalAlpha = Math.min(1,(shotT-0.95)*20);
+        ctx.fillText('GOAL!', gx, gy-12);
+        ctx.globalAlpha = 1;
+      }
+    } else {
+      // Dribble animation
+      const dribbleOff = playT > 0 ? 0 : Math.sin(t * speedN * 3) * scale * 0.12;
+      ballX = playerX + scale*0.18 + dribbleOff;
+      ballY = playerY - scale*0.08;
+    }
+
+    // Ball (soccer pentagon)
+    ctx.save();
+    ctx.translate(ballX, ballY);
+    ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI*2);
+    ctx.fillStyle = WHITE; ctx.fill();
+    ctx.strokeStyle = '#222'; ctx.lineWidth = 0.5; ctx.stroke();
+    // Pentagon patches
+    ctx.fillStyle = '#222';
+    for (let i=0;i<5;i++) {
+      const a = (i/5)*Math.PI*2 - Math.PI/2;
+      ctx.beginPath(); ctx.arc(Math.cos(a)*3.5, Math.sin(a)*3.5, 1.5, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+
+    // Defender
+    if (p.pressure) {
+      const defX = playerX + scale*0.75 + Math.sin(t*1.1)*10;
+      drawStick(defX, baseY, scale*0.9, -0.1, t*2*speedN, 'rgba(255,80,80,0.8)');
+    }
+
+    if (p.tired) {
+      for (let i=0;i<3;i++){
+        ctx.beginPath(); ctx.arc(playerX + Math.cos(t+i*2)*15, playerY-scale*0.75 - (t*8%25), 2,0,Math.PI*2);
+        ctx.fillStyle=`rgba(255,200,50,0.35)`;ctx.fill();
+      }
+    }
+
+    ctx.fillStyle = 'rgba(184,245,58,0.3)'; ctx.font = `600 10px 'Barlow'`; ctx.textAlign='left';
+    ctx.fillText(`SPD ${p.speed}  |  PWR ${p.power}mph  |  STAM ${p.stamina}  |  MIN ${p.minute}`, 16, 24);
+  }
+
+  // ── BASKETBALL ANIMATION ──────────────────────────────
+  function drawBasketball(p, t, playT) {
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.fillStyle = '#0a0605';
+    ctx.fillRect(0,0,W,H);
+    drawGrid('rgba(60,30,0,0.25)', 40);
+
+    const speedN = (p.speed-40)/60;
+    const powerN = (p.power-30)/70; // arc
+    const staminaN = p.stamina/100;
+
+    // Court lines
+    ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.lineWidth=1;
+    // Three-point arc
+    ctx.beginPath(); ctx.arc(W*0.72, H*0.68, H*0.38, Math.PI, Math.PI*2, true); ctx.stroke();
+    // Paint
+    ctx.beginPath(); ctx.rect(W*0.72, H*0.45, W*0.18, H*0.44); ctx.stroke();
+    // Free throw circle
+    ctx.beginPath(); ctx.arc(W*0.72, H*0.68, H*0.1, 0, Math.PI, true); ctx.stroke();
+
+    // Basket
+    const hx = W*0.88, hy = H*0.28;
+    ctx.strokeStyle='rgba(255,120,30,0.9)'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.arc(hx, hy, 14, 0, Math.PI*2); ctx.stroke();
+    // Backboard
+    ctx.strokeStyle='rgba(255,255,255,0.5)'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.rect(hx+14, hy-22, 8, 44); ctx.stroke();
+    // Net
+    ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.lineWidth=0.8;
+    for (let i=0;i<5;i++){
+      ctx.beginPath();
+      ctx.moveTo(hx-12+i*6, hy);
+      ctx.lineTo(hx-8+i*4, hy+20);
+      ctx.stroke();
+    }
+
+    // Player
+    const baseY = H*0.73;
+    let px, py, lean, legPhase;
+    if (playT>0) {
+      const ep = easeOut(Math.min(playT/0.45,1));
+      px = lerp(W*0.35, W*0.67, ep);
+      py = baseY - Math.sin(ep*Math.PI)*H*0.04;
+      lean = 0.2*(1-ep);
+      legPhase = ep*Math.PI*4*speedN;
+    } else {
+      px = W*0.35 + Math.sin(t*0.4)*W*0.04;
+      py = baseY;
+      lean = Math.sin(t*0.6)*0.07;
+      legPhase = t*2.5*speedN;
+    }
+    const scale = H*0.18;
+    drawStick(px, py, scale, lean, legPhase, ACCENT);
+
+    // Ball
+    let bx, by;
+    if (playT>0.4) {
+      const shotT = Math.min((playT-0.4)/0.6, 1);
+      const ep2 = easeOut(shotT);
+      const arcHeight = lerp(0.1, 0.45, powerN); // arc controlled by powerN
+      bx = lerp(px, hx, ep2);
+      by = lerp(py-scale*0.5, hy, ep2) - Math.sin(ep2*Math.PI)*H*arcHeight;
+
+      // Trail
+      for (let i=1;i<=5;i++){
+        const trT=Math.max(0,ep2-i*0.07);
+        const tbx=lerp(px,hx,trT);
+        const tby=lerp(py-scale*0.5,hy,trT)-Math.sin(trT*Math.PI)*H*arcHeight;
+        ctx.beginPath(); ctx.arc(tbx,tby,7-i,0,Math.PI*2);
+        ctx.fillStyle=`rgba(255,120,30,${0.12-i*0.02})`; ctx.fill();
+      }
+
+      // Swish flash
+      if (shotT>0.9 && powerN > 0.4) {
+        ctx.strokeStyle=`rgba(184,245,58,${(1-shotT)*5*0.6})`;
+        ctx.lineWidth=2; ctx.beginPath(); ctx.arc(hx,hy,18,0,Math.PI*2); ctx.stroke();
+        ctx.fillStyle=ACCENT; ctx.font=`bold ${H*0.055}px 'Bebas Neue'`; ctx.textAlign='center';
+        ctx.globalAlpha=Math.min(1,(shotT-0.9)*10);
+        ctx.fillText('BUCKET!', hx, hy-30); ctx.globalAlpha=1;
+      }
+    } else {
+      // Dribble
+      const bounce = Math.abs(Math.sin(t * speedN * 4)) * scale * 0.22;
+      bx = px + scale*0.15;
+      by = playT>0 ? py-scale*0.5 : baseY - bounce;
+    }
+
+    // Basketball
+    ctx.save(); ctx.translate(bx,by);
+    ctx.beginPath(); ctx.arc(0,0,8,0,Math.PI*2);
+    ctx.fillStyle='#c84b11'; ctx.fill();
+    ctx.strokeStyle='#7a2a00'; ctx.lineWidth=0.8;
+    // Seams
+    ctx.beginPath(); ctx.arc(0,0,8,0,Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-8,0); ctx.lineTo(8,0); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0,0,4,-Math.PI/2,Math.PI/2); ctx.stroke();
+    ctx.restore();
+
+    if (p.pressure){
+      const defX = px+scale*0.8+Math.sin(t*1.2)*10;
+      drawStick(defX, baseY, scale*0.9, -0.1, t*2.2*speedN, 'rgba(255,80,80,0.8)');
+    }
+    if (p.tired){
+      for(let i=0;i<3;i++){
+        ctx.beginPath(); ctx.arc(px+Math.cos(t+i*2)*14, py-scale*0.8-(t*9%28), 2,0,Math.PI*2);
+        ctx.fillStyle='rgba(255,200,50,0.35)'; ctx.fill();
+      }
+    }
+
+    ctx.fillStyle='rgba(184,245,58,0.3)'; ctx.font=`600 10px 'Barlow'`; ctx.textAlign='left';
+    ctx.fillText(`SPD ${p.speed}  |  ARC ${p.power}  |  STAM ${p.stamina}  |  MIN ${p.minute}`, 16, 24);
+  }
+
+  // ── FOOTBALL ANIMATION ──────────────────────────────────
+  function drawFootball(p, t, playT) {
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0,0,W,H);
+
+    ctx.fillStyle='#030508';
+    ctx.fillRect(0,0,W,H);
+    drawGrid('rgba(20,40,80,0.25)',40);
+
+    const speedN=(p.speed-40)/60;
+    const powerN=(p.power-30)/70;
+
+    // Field lines
+    ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.lineWidth=1;
+    for (let x=W*0.15; x<W; x+=W*0.15){
+      ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,0.08)'; ctx.font=`10px 'JetBrains Mono'`; ctx.textAlign='center';
+      ctx.fillText(`${Math.round((x/W)*100)}`, x, H-8);
+    }
+
+    // End zone
+    ctx.fillStyle='rgba(30,80,200,0.06)';
+    ctx.fillRect(W*0.82, 0, W*0.18, H);
+    ctx.strokeStyle='rgba(255,255,255,0.12)';
+    ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(W*0.82,0); ctx.lineTo(W*0.82,H); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.08)'; ctx.font=`bold 14px 'Bebas Neue'`; ctx.textAlign='center';
+    ctx.fillText('END ZONE', W*0.91, H*0.5);
+
+    // QB (left)
+    const qbBaseY = H*0.5;
+    let qbX = W*0.12;
+    drawStick(qbX, qbBaseY, H*0.16, 0, t*0.5, 'rgba(184,245,58,0.5)');
+
+    // Receiver runs route
+    const scale = H*0.17;
+    const baseY = H*0.62;
+    let recX, recY, lean, legPhase;
+    if (playT>0) {
+      const ep = easeOut(Math.min(playT/0.6,1));
+      recX = lerp(W*0.38, W*0.82, ep);
+      recY = baseY - Math.sin(ep*Math.PI)*H*0.08;
+      lean = 0.3*(1-ep);
+      legPhase = ep*Math.PI*6*speedN;
+    } else {
+      // Route running idle
+      recX = W*0.38 + Math.sin(t*0.5)*W*0.04;
+      recY = baseY + Math.cos(t*0.3)*H*0.03;
+      lean = Math.sin(t*0.5)*0.08;
+      legPhase = t*1.8*speedN;
+    }
+    drawStick(recX, recY, scale, lean, legPhase, ACCENT);
+
+    // Football throw
+    if (playT>0.35) {
+      const throwT = Math.min((playT-0.35)/0.65, 1);
+      const ep2 = easeOut(throwT);
+      const bx = lerp(qbX+20, recX-5, ep2);
+      const by = lerp(qbBaseY-H*0.1, recY-scale*0.5, ep2) - Math.sin(ep2*Math.PI)*H*(powerN*0.18+0.05);
+
+      // Ball spiral
+      ctx.save(); ctx.translate(bx,by);
+      ctx.rotate(ep2*Math.PI*4 - Math.PI/4);
+      ctx.beginPath();
+      ctx.ellipse(0,0,10,5,0,0,Math.PI*2);
+      ctx.fillStyle='#8B4513'; ctx.fill();
+      ctx.strokeStyle='#fff'; ctx.lineWidth=0.5;
+      ctx.beginPath(); ctx.moveTo(-4,0); ctx.lineTo(4,0); ctx.stroke();
+      ctx.restore();
+
+      // Trail
+      for(let i=1;i<=4;i++){
+        const trT=Math.max(0,ep2-i*0.07);
+        const tbx=lerp(qbX+20,recX-5,trT);
+        const tby=lerp(qbBaseY-H*0.1,recY-scale*0.5,trT)-Math.sin(trT*Math.PI)*H*(powerN*0.18+0.05);
+        ctx.beginPath(); ctx.arc(tbx,tby,4-i*0.6,0,Math.PI*2);
+        ctx.fillStyle=`rgba(184,245,58,${0.1-i*0.02})`; ctx.fill();
+      }
+
+      if (throwT>0.92 && powerN>0.35){
+        ctx.fillStyle=ACCENT; ctx.font=`bold ${H*0.055}px 'Bebas Neue'`; ctx.textAlign='center';
+        ctx.globalAlpha=Math.min(1,(throwT-0.92)*12);
+        ctx.fillText('TOUCHDOWN!', W*0.82, H*0.2); ctx.globalAlpha=1;
+      }
+    } else if (playT>0) {
+      // QB wind-up
+      drawStick(qbX, qbBaseY, H*0.16, -0.4, t*0.5, ACCENT);
+    }
+
+    // Defender
+    if (p.pressure){
+      const defX = recX+scale*0.9+Math.sin(t*1.3)*8;
+      drawStick(defX, baseY, scale*0.9, -0.1, t*2*speedN, 'rgba(255,80,80,0.8)');
+    }
+    if (p.tired){
+      for(let i=0;i<3;i++){
+        ctx.beginPath(); ctx.arc(recX+Math.cos(t+i*2)*14, recY-scale*0.8-(t*9%28), 2,0,Math.PI*2);
+        ctx.fillStyle='rgba(255,200,50,0.35)'; ctx.fill();
+      }
+    }
+
+    ctx.fillStyle='rgba(184,245,58,0.3)'; ctx.font=`600 10px 'Barlow'`; ctx.textAlign='left';
+    ctx.fillText(`SPD ${p.speed}  |  VELOCITY ${p.power}mph  |  STAM ${p.stamina}  |  MIN ${p.minute}`, 16, 24);
+  }
+
+  // ── MAIN LOOP ─────────────────────────────────────────
+  function loop() {
+    const p = getParams();
+    updateOverlay(p);
+    t += 0.016;
+
+    if (playTriggered) {
+      playT += 0.012;
+      if (playT >= 1.2) { playTriggered = false; playT = 0; }
+    }
+
+    if (currentSport === 'lacrosse')    drawLacrosse(p, t, playT);
+    else if (currentSport === 'soccer') drawSoccer(p, t, playT);
+    else if (currentSport === 'basketball') drawBasketball(p, t, playT);
+    else if (currentSport === 'football')   drawFootball(p, t, playT);
+
+    animFrame = requestAnimationFrame(loop);
+  }
+  loop();
+
+  function triggerPlay() {
+    playTriggered = true;
+    playT = 0;
+  }
+
+  const sportMeta = {
+    lacrosse:   { label: '🥍 Lacrosse',   title: 'LACROSSE',    desc: 'The fastest sport on two feet. Watch the player accelerate, dodge, and unleash — speed and shot power drive every outcome on the field.' },
+    soccer:     { label: '⚽ Soccer',      title: 'SOCCER',      desc: 'Skill, stamina, and clinical finishing. The player dribbles toward goal — shot power and speed determine whether it finds the net.' },
+    basketball: { label: '🏀 Basketball',  title: 'BASKETBALL',  desc: 'Explosiveness off the dribble and shooting arc precision. Watch the ball trace its parabolic path — arc controlled by your power slider.' },
+    football:   { label: '🏈 Football',    title: 'FOOTBALL',    desc: 'The receiver burns downfield while the QB drops back. Throw velocity and speed determine if they connect in stride.' },
+  };
+
+  function setSport(sport, el) {
+    currentSport = sport;
+    playT = 0; playTriggered = false;
+    document.querySelectorAll('.sport-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+
+    const labels = {
+      lacrosse: 'Shot Power (mph)', soccer: 'Shot Power (mph)',
+      basketball: 'Shooting Arc (0-100)', football: 'Throw Velocity (mph)'
+    };
+    document.getElementById('power-label').textContent = labels[sport];
+
+    const meta = sportMeta[sport];
+    document.getElementById('anim-sport-label').textContent = meta.label;
+    document.getElementById('anim-desc-sport').textContent = meta.title;
+    document.getElementById('anim-desc-text').textContent = meta.desc;
+
+    const ovLabels = { lacrosse:'Shot Power', soccer:'Shot Power', basketball:'Arc', football:'Velocity' };
+    document.getElementById('ov-power-lbl').textContent = ovLabels[sport];
+  }
+
+  // Sync sliders to overlay live
+  ['speed','power','stamina','minute'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => {
+      const p = getParams();
+      document.getElementById('ov-speed').textContent = p.speed;
+      document.getElementById('ov-power').textContent = p.power;
+      document.getElementById('ov-stamina').textContent = p.stamina;
+      document.getElementById('ov-minute').textContent = p.minute;
+      document.getElementById('speed-val').textContent = p.speed;
+      document.getElementById('power-val').textContent = p.power;
+      document.getElementById('stamina-val').textContent = p.stamina;
+      document.getElementById('minute-val').textContent = p.minute;
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sports — The Athlete's Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,600;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a; --bg2: #111111; --bg3: #161616;
+    --accent: #b8f53a; --accent2: #7dde00;
+    --white: #f0f0f0; --muted: #555; --border: rgba(184,245,58,0.15);
+    --c-lacrosse: #b8f53a;
+    --c-soccer: #4a9eff;
+    --c-basketball: #ff7a2f;
+    --c-football: #ff4466;
+    --c-baseball: #f0c040;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--white); font-family: 'Barlow', sans-serif; overflow-x: hidden; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 48px;
+    background: rgba(10,10,10,0.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px; color: var(--accent); }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    color: var(--white); text-decoration: none;
+    font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+    opacity: 0.7; transition: opacity 0.2s, color 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.active { opacity: 1; color: var(--accent); }
+
+  /* PAGE HERO */
+  .page-hero {
+    padding: 160px 48px 100px;
+    background: var(--bg2); position: relative; overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-bg-text {
+    position: absolute; right: -20px; top: 50%; transform: translateY(-50%);
+    font-family: 'Bebas Neue', sans-serif; font-size: 280px; line-height: 1;
+    color: rgba(184,245,58,0.04); letter-spacing: -10px; user-select: none;
+    white-space: nowrap;
+  }
+  .page-hero-inner { position: relative; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 32px; }
+  .page-tag { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 16px; }
+  .page-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(60px, 9vw, 120px); line-height: 0.9; letter-spacing: 2px; }
+  .page-title span { color: var(--accent); }
+  .page-intro { max-width: 420px; font-size: 15px; line-height: 1.8; opacity: 0.6; font-weight: 300; }
+
+  /* SPORT SELECTOR TABS */
+  .sport-nav {
+    display: flex; gap: 0; background: var(--bg3);
+    border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none;
+  }
+  .sport-nav::-webkit-scrollbar { display: none; }
+  .sport-tab {
+    display: flex; align-items: center; gap: 10px;
+    padding: 20px 32px; cursor: pointer; border: none; background: transparent;
+    border-bottom: 3px solid transparent; white-space: nowrap;
+    transition: all 0.2s; position: relative; bottom: -1px;
+  }
+  .sport-tab:hover .sport-tab-name { opacity: 1; }
+  .sport-tab.active { border-bottom-color: var(--tab-color); }
+  .sport-tab.active .sport-tab-name { opacity: 1; color: var(--tab-color); }
+  .sport-tab-emoji { font-size: 20px; }
+  .sport-tab-name {
+    font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--white); opacity: 0.4; transition: all 0.2s;
+  }
+
+  /* SPORT PANELS */
+  .sport-panels { }
+  .sport-panel { display: none; }
+  .sport-panel.active { display: block; }
+
+  /* PANEL HERO STRIP */
+  .panel-hero {
+    padding: 64px 48px 56px;
+    border-bottom: 1px solid var(--border);
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 48px; align-items: start;
+  }
+  .panel-headline { }
+  .panel-sport-label {
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    font-weight: 600; margin-bottom: 12px;
+  }
+  .panel-sport-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 6vw, 80px); line-height: 0.9;
+    letter-spacing: 2px; margin-bottom: 20px;
+  }
+  .panel-sport-tagline {
+    font-size: 15px; line-height: 1.8; opacity: 0.6; font-weight: 300;
+  }
+  .panel-quick-facts { display: flex; flex-direction: column; gap: 2px; }
+  .qf-row {
+    background: var(--bg3); border: 1px solid var(--border);
+    padding: 18px 22px; display: flex; align-items: center; gap: 16px;
+    transition: background 0.2s;
+  }
+  .qf-row:hover { background: var(--bg2); }
+  .qf-num { font-family: 'Bebas Neue', sans-serif; font-size: 28px; min-width: 72px; }
+  .qf-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.4; margin-bottom: 3px; }
+  .qf-val { font-size: 13px; font-weight: 600; }
+  .panel-skill-bars { }
+  .skill-bars-title {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    opacity: 0.4; margin-bottom: 20px; font-weight: 600;
+  }
+  .skill-row { margin-bottom: 16px; }
+  .skill-row-top { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .skill-name { font-size: 12px; font-weight: 600; letter-spacing: 1px; }
+  .skill-val { font-size: 12px; font-weight: 700; }
+  .skill-track { height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; }
+  .skill-fill { height: 4px; border-radius: 2px; }
+
+  /* WHAT IT OFFERS */
+  .offers-section { padding: 64px 48px; background: var(--bg2); border-bottom: 1px solid var(--border); }
+  .offers-header { margin-bottom: 40px; }
+  .offers-label { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; font-weight: 600; margin-bottom: 10px; }
+  .offers-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(32px, 4vw, 52px); line-height: 1; }
+  .offers-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+  .offer-card {
+    background: var(--bg3); border: 1px solid var(--border);
+    padding: 36px 32px; position: relative; overflow: hidden;
+    transition: all 0.25s; cursor: default;
+  }
+  .offer-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 2px; transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .offer-card:hover::before { transform: scaleX(1); }
+  .offer-card:hover { background: #1a1a1a; transform: translateY(-3px); }
+  .offer-icon { font-size: 28px; margin-bottom: 16px; }
+  .offer-name { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 1px; margin-bottom: 10px; }
+  .offer-desc { font-size: 13px; line-height: 1.7; opacity: 0.55; }
+
+  /* POSITIONS / ROLES */
+  .roles-section { padding: 64px 48px; border-bottom: 1px solid var(--border); }
+  .roles-label { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; font-weight: 600; margin-bottom: 10px; }
+  .roles-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(32px, 4vw, 52px); line-height: 1; margin-bottom: 40px; }
+  .roles-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; }
+  .role-card {
+    background: var(--bg3); border: 1px solid var(--border);
+    padding: 36px 32px; position: relative; overflow: hidden;
+    transition: all 0.25s; cursor: default;
+  }
+  .role-card:hover { background: #191919; border-color: rgba(184,245,58,0.3); }
+  .role-number {
+    position: absolute; top: 16px; right: 20px;
+    font-family: 'Bebas Neue', sans-serif; font-size: 72px;
+    color: rgba(184,245,58,0.05); line-height: 1;
+  }
+  .role-icon { font-size: 32px; margin-bottom: 16px; }
+  .role-name { font-family: 'Bebas Neue', sans-serif; font-size: 34px; letter-spacing: 1px; margin-bottom: 6px; }
+  .role-sub { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; opacity: 0.8; margin-bottom: 14px; }
+  .role-desc { font-size: 13px; line-height: 1.7; opacity: 0.55; margin-bottom: 16px; }
+  .role-traits { display: flex; gap: 6px; flex-wrap: wrap; }
+  .role-trait {
+    font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+    border: 1px solid var(--border); padding: 3px 8px; border-radius: 2px; opacity: 0.6;
+  }
+
+  /* WHY PLAY */
+  .why-section { padding: 64px 48px; background: var(--bg2); }
+  .why-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+  .why-text { }
+  .why-label { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; font-weight: 600; margin-bottom: 10px; }
+  .why-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(36px, 4vw, 56px); line-height: 1; margin-bottom: 24px; }
+  .why-body { font-size: 15px; line-height: 1.9; opacity: 0.6; font-weight: 300; }
+  .why-body p + p { margin-top: 16px; }
+  .why-callout {
+    margin-top: 32px; padding: 24px 28px;
+    background: rgba(184,245,58,0.04); border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+  }
+  .why-callout-label { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; font-weight: 600; margin-bottom: 8px; }
+  .why-callout-text { font-size: 14px; line-height: 1.7; opacity: 0.7; }
+  .why-stats { display: flex; flex-direction: column; gap: 2px; }
+  .why-stat-row {
+    background: var(--bg3); border: 1px solid var(--border);
+    padding: 22px 26px; display: flex; align-items: center; gap: 20px;
+    transition: background 0.2s;
+  }
+  .why-stat-row:hover { background: var(--bg); }
+  .why-stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 42px; min-width: 96px; }
+  .why-stat-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.4; margin-bottom: 3px; }
+  .why-stat-val { font-size: 14px; font-weight: 600; }
+
+  footer {
+    padding: 48px; display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--border);
+  }
+  .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 3px; color: var(--accent); }
+  .footer-links { display: flex; gap: 24px; list-style: none; }
+  .footer-links a { color: var(--white); text-decoration: none; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.4; transition: opacity 0.2s; }
+  .footer-links a:hover { opacity: 1; }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { gap: 20px; }
+    .page-hero, .panel-hero, .offers-section, .roles-section, .why-section { padding-left: 24px; padding-right: 24px; }
+    .panel-hero { grid-template-columns: 1fr; }
+    .offers-grid { grid-template-columns: 1fr 1fr; }
+    .roles-grid { grid-template-columns: 1fr; }
+    .why-inner { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 20px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">PLAYBOOK</div>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="sports.html" class="active">Sports</a></li>
+    <li><a href="comparison.html">Compare</a></li>
+    <li><a href="simulator.html">Analytics Lab</a></li>
+    <li><a href="howimadeit.html">How I Made It</a></li>
+  </ul>
+</nav>
+
+<div class="page-hero">
+  <div class="hero-bg-text">SPORTS</div>
+  <div class="page-hero-inner">
+    <div>
+      <div class="page-tag">Sport Breakdowns</div>
+      <div class="page-title">THE<br><span>SPORTS</span></div>
+    </div>
+    <p class="page-intro">Five sports. Each one a different test of the human body and mind. Pick a sport and see what it actually takes — and what it gives you back.</p>
+  </div>
+</div>
+
+<!-- SPORT TAB BAR -->
+<div class="sport-nav">
+  <button class="sport-tab active" style="--tab-color:var(--c-lacrosse)" onclick="showSport(0)">
+    <span class="sport-tab-emoji">🥍</span>
+    <span class="sport-tab-name">Lacrosse</span>
+  </button>
+  <button class="sport-tab" style="--tab-color:var(--c-soccer)" onclick="showSport(1)">
+    <span class="sport-tab-emoji">⚽</span>
+    <span class="sport-tab-name">Soccer</span>
+  </button>
+  <button class="sport-tab" style="--tab-color:var(--c-basketball)" onclick="showSport(2)">
+    <span class="sport-tab-emoji">🏀</span>
+    <span class="sport-tab-name">Basketball</span>
+  </button>
+  <button class="sport-tab" style="--tab-color:var(--c-football)" onclick="showSport(3)">
+    <span class="sport-tab-emoji">🏈</span>
+    <span class="sport-tab-name">Football</span>
+  </button>
+  <button class="sport-tab" style="--tab-color:var(--c-baseball)" onclick="showSport(4)">
+    <span class="sport-tab-emoji">⚾</span>
+    <span class="sport-tab-name">Baseball</span>
+  </button>
+</div>
+
+<div class="sport-panels">
+
+  <!-- ===== LACROSSE ===== -->
+  <div class="sport-panel active" id="panel-lacrosse">
+
+    <div class="panel-hero">
+      <div class="panel-headline">
+        <div class="panel-sport-label" style="color:var(--c-lacrosse)">North America's Oldest Team Sport</div>
+        <div class="panel-sport-name">LACROSSE</div>
+        <p class="panel-sport-tagline">The fastest sport on two feet. Lacrosse blends the full-field running of soccer, the physical contact of hockey, and the stick-skill finesse of no other sport on earth.</p>
+      </div>
+      <div class="panel-quick-facts">
+        <div class="qf-row">
+          <div class="qf-num" style="color:var(--c-lacrosse)">500+</div>
+          <div><div class="qf-label">Years of History</div><div class="qf-val">Native American Origins</div></div>
+        </div>
+        <div class="qf-row">
+          <div class="qf-num" style="color:var(--c-lacrosse)">10</div>
+          <div><div class="qf-label">Players Per Side</div><div class="qf-val">3 Attack, 3 Mid, 3 D, 1 Goalie</div></div>
+        </div>
+        <div class="qf-row">
+          <div class="qf-num" style="color:var(--c-lacrosse)">100mph</div>
+          <div><div class="qf-label">Top Shot Speed</div><div class="qf-val">Fastest Recorded Velocity</div></div>
+        </div>
+        <div class="qf-row">
+          <div class="qf-num" style="color:var(--c-lacrosse)">5.5mi</div>
+          <div><div class="qf-label">Distance Per Game</div><div class="qf-val">Avg. Midfielder Per Match</div></div>
+        </div>
+      </div>
+      <div class="panel-skill-bars">
+        <div class="skill-bars-title">Skill Demands</div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Endurance</span><span class="skill-val" style="color:var(--c-lacrosse)">8/10</span></div><div class="skill-track"><div class="skill-fill" style="width:80%;background:var(--c-lacrosse)"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Stick Skill</span><span class="skill-val" style="color:var(--c-lacrosse)">10/10</span></div><div class="skill-track"><div class="skill-fill" style="width:100%;background:var(--c-lacrosse)"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Speed</span><span class="skill-val" style="color:var(--c-lacrosse)">9/10</span></div><div class="skill-track"><div class="skill-fill" style="width:90%;background:var(--c-lacrosse)"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Contact</span><span class="skill-val" style="color:var(--c-lacrosse)">8/10</span></div><div class="skill-track"><div class="skill-fill" style="width:80%;background:var(--c-lacrosse)"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Tactical IQ</span><span class="skill-val" style="color:var(--c-lacrosse)">9/10</span></div><div class="skill-track"><div class="skill-fill" style="width:90%;background:var(--c-lacrosse)"></div></div></div>
+      </div>
+    </div>
+
+    <div class="offers-section">
+      <div class="offers-header">
+        <div class="offers-label" style="color:var(--c-lacrosse)">What Lacrosse Gives You</div>
+        <div class="offers-title">WHAT THE SPORT OFFERS</div>
+      </div>
+      <div class="offers-grid">
+        <div class="offer-card" style="--card-color:var(--c-lacrosse)">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--c-lacrosse);transform:scaleX(0);transform-origin:left;transition:transform 0.3s" class="offer-top-bar"></div>
+          <div class="offer-icon">🏃</div>
+          <div class="offer-name">Full-Body Fitness</div>
+          <div class="offer-desc">Midfielders run 5–6 miles a game. You build cardio endurance, explosive speed, and upper body strength all at once — there's no coasting in lacrosse.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">🥍</div>
+          <div class="offer-name">Unique Skill Set</div>
+          <div class="offer-desc">Cradling, catching, and shooting with a stick is unlike anything else in sports. It takes real time to learn, which makes it satisfying when it clicks.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">🧠</div>
+          <div class="offer-name">High IQ Game</div>
+          <div class="offer-desc">Reads, dodges, feeds, picks, and off-ball movement — lacrosse rewards players who think fast. You're always processing while running at full speed.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">📈</div>
+          <div class="offer-name">Growing Fast</div>
+          <div class="offer-desc">Lacrosse is the fastest-growing sport in the US, up over 90% in youth participation in the last decade. College programs are expanding. The path forward is wide open.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">🤝</div>
+          <div class="offer-name">Team Culture</div>
+          <div class="offer-desc">Lacrosse has a tight culture — everyone who plays it is passionate about it. The community is smaller than football or basketball, which makes it feel more like a brotherhood.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">⚡</div>
+          <div class="offer-name">Non-Stop Action</div>
+          <div class="offer-desc">No shot clock stalling, no long pauses. The ball moves fast, transitions happen instantly, and the pace barely lets up for 60 minutes straight.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="roles-section">
+      <div class="roles-label" style="color:var(--c-lacrosse)">Roster Breakdown</div>
+      <div class="roles-title">THE FOUR POSITIONS</div>
+      <div class="roles-grid">
+        <div class="role-card">
+          <div class="role-number">01</div>
+          <div class="role-icon">🎯</div>
+          <div class="role-name">Attack</div>
+          <div class="role-sub" style="color:var(--c-lacrosse)">Primary Scoring Threat</div>
+          <div class="role-desc">3 attackmen stay near the offensive end. They're the primary goal scorers — elite stick handling, shooting accuracy, and creativity around the crease are non-negotiable.</div>
+          <div class="role-traits"><span class="role-trait">Shooting</span><span class="role-trait">Dodging</span><span class="role-trait">Vision</span><span class="role-trait">Stick Skills</span></div>
+        </div>
+        <div class="role-card">
+          <div class="role-number">02</div>
+          <div class="role-icon">⚡</div>
+          <div class="role-name">Midfield</div>
+          <div class="role-sub" style="color:var(--c-lacrosse)">Engine of the Team</div>
+          <div class="role-desc">Run the full field, both ways. Midfielders are typically the most conditioned players on the team — they need offensive skill and defensive grit in equal measure.</div>
+          <div class="role-traits"><span class="role-trait">Endurance</span><span class="role-trait">Speed</span><span class="role-trait">Two-Way Play</span><span class="role-trait">Ground Balls</span></div>
+        </div>
+        <div class="role-card">
+          <div class="role-number">03</div>
+          <div class="role-icon">🛡️</div>
+          <div class="role-name">Defense</div>
+          <div class="role-sub" style="color:var(--c-lacrosse)">Last Line of Protection</div>
+          <div class="role-desc">3 defenders protect the crease with long poles. Physicality, positioning, and communication are the job description. Great defenders don't just react — they take away options.</div>
+          <div class="role-traits"><span class="role-trait">Physicality</span><span class="role-trait">Positioning</span><span class="role-trait">Communication</span><span class="role-trait">Checking</span></div>
+        </div>
+        <div class="role-card">
+          <div class="role-number">04</div>
+          <div class="role-icon">🥅</div>
+          <div class="role-name">Goalie</div>
+          <div class="role-sub" style="color:var(--c-lacrosse)">The Last Defender</div>
+          <div class="role-desc">Stops shots at 60–100mph from close range, then outlets a fast break. A great goalie doesn't just save shots — they direct the whole defense and read shooter tendencies.</div>
+          <div class="role-traits"><span class="role-trait">Reflexes</span><span class="role-trait">Leadership</span><span class="role-trait">Mental Toughness</span><span class="role-trait">Clearing</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="why-section">
+      <div class="why-inner">
+        <div class="why-text">
+          <div class="why-label" style="color:var(--c-lacrosse)">The Case For It</div>
+          <div class="why-title">WHY PLAY LACROSSE?</div>
+          <div class="why-body">
+            <p>Lacrosse is one of the most complete athletic tests out there. It demands cardio endurance, raw speed, stick-specific motor skills, physical toughness, and game intelligence — all running simultaneously.</p>
+            <p>It's also one of the most underrecruited sports in the US, meaning players who commit early have a legitimate shot at college opportunities that are harder to find in oversaturated sports.</p>
+          </div>
+          <div class="why-callout">
+            <div class="why-callout-label" style="color:var(--c-lacrosse)">The Edge</div>
+            <div class="why-callout-text">With lacrosse growing faster than any other US team sport, getting in early means you're ahead of the curve — not playing catch-up.</div>
+          </div>
+        </div>
+        <div class="why-stats">
+          <div class="why-stat-row"><div class="why-stat-num" style="color:var(--c-lacrosse)">+93%</div><div><div class="why-stat-label">Youth Growth</div><div class="why-stat-val">Fastest Growing US Team Sport</div></div></div>
+          <div class="why-stat-row"><div class="why-stat-num" style="color:var(--c-lacrosse)">1867</div><div><div class="why-stat-label">Formalized</div><div class="why-stat-val">First Official Rules Written in Canada</div></div></div>
+          <div class="why-stat-row"><div class="why-stat-num" style="color:var(--c-lacrosse)">1,400+</div><div><div class="why-stat-label">College Programs</div><div class="why-stat-val">NCAA, NAIA, and Club Combined</div></div></div>
+          <div class="why-stat-row"><div class="why-stat-num" style="color:var(--c-lacrosse)">2028</div><div><div class="why-stat-label">Olympic Return</div><div class="why-stat-val">Returning to the Games in LA</div></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end lacrosse panel -->
+
+  <!-- ===== SOCCER ===== -->
+  <div class="sport-panel" id="panel-soccer">
+
+    <div class="panel-hero">
+      <div class="panel-headline">
+        <div class="panel-sport-label" style="color:var(--c-soccer)">The World's Game</div>
+        <div class="panel-sport-name">SOCCER</div>
+        <p class="panel-sport-tagline">4 billion fans. Every country. One ball. Soccer is the most universally played sport on earth — and among the most physically demanding over 90 minutes.</p>
+      </div>
+      <div class="panel-quick-facts">
+        <div class="qf-row">
+          <div class="qf-num" style="color:var(--c-soccer)">4B</div>
+          <div><div class="qf-label">Global Fans</div><div class="qf-val">Most Watched Sport on Earth</div></div>
+        </div>
+        <div class="qf-row">
+          <div class="qf-num" style="color:var(--c-soccer)">11</div>
+          <div><div class="qf-label">Players Per Side</div><div class="qf-val">GK, Defenders, Mids, Forwards</div></div>
+        </div>
+        <div class="qf-row">
+          <div class="qf-num" style="color:var(--c-soccer)">7+ mi</div>
+          <div><div class="qf-label">Distance Per Game</div><div class="qf-val">Most of Any Team Sport</div></div>
+        </div>
+        <div class="qf-row">
+          <div class="qf-num" style="color:var(--c-soccer)">90</div>
+          <div><div class="qf-label">Minutes Played</div><div class="qf-val">Plus Stoppage Time</div></div>
+        </div>
+      </div>
+      <div class="panel-skill-bars">
+        <div class="skill-bars-title">Skill Demands</div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Endurance</span><span class="skill-val" style="color:var(--c-soccer)">10/10</span></div><div class="skill-track"><div class="skill-fill" style="width:100%;background:var(--c-soccer)"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Ball Control</span><span class="skill-val" style="color:var(--c-soccer)">10/10</span></div><div class="skill-track"><div class="skill-fill" style="width:100%;background:var(--c-soccer)"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Speed</span><span class="skill-val" style="color:var(--c-soccer)">8/10</span></div><div class="skill-track"><div class="skill-fill" style="width:80%;background:var(--c-soccer)"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Tactical IQ</span><span class="skill-val" style="color:var(--c-soccer)">9/10</span></div><div class="skill-track"><div class="skill-fill" style="width:90%;background:var(--c-soccer)"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Agility</span><span class="skill-val" style="color:var(--c-soccer)">9/10</span></div><div class="skill-track"><div class="skill-fill" style="width:90%;background:var(--c-soccer)"></div></div></div>
+      </div>
+    </div>
+
+    <div class="offers-section">
+      <div class="offers-header">
+        <div class="offers-label" style="color:var(--c-soccer)">What Soccer Gives You</div>
+        <div class="offers-title">WHAT THE SPORT OFFERS</div>
+      </div>
+      <div class="offers-grid">
+        <div class="offer-card">
+          <div class="offer-icon">🌍</div>
+          <div class="offer-name">Global Access</div>
+          <div class="offer-desc">Soccer is played everywhere. The skills transfer across any country, any culture. It's the one sport where you can show up almost anywhere and find a game.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">🏃</div>
+          <div class="offer-name">Elite Cardio Base</div>
+          <div class="offer-desc">Soccer players run more than any other team sport — 7+ miles per game at varying intensities. It builds a cardiovascular engine that carries over into everything else.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">🦶</div>
+          <div class="offer-name">Footwork Mastery</div>
+          <div class="offer-desc">Dribbling, first touch, passing, shooting — all with your feet. The skill ceiling in soccer is almost unlimited. Even pros are still developing their technique.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">🧠</div>
+          <div class="offer-name">Spatial Intelligence</div>
+          <div class="offer-desc">Reading space, finding gaps, and positioning yourself before the ball arrives — soccer is a game of anticipation and pattern recognition as much as athleticism.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">💰</div>
+          <div class="offer-name">College Opportunities</div>
+          <div class="offer-desc">Soccer has more NCAA scholarships than almost any other sport. Both men's and women's programs at every division level create a wide recruiting pipeline.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">⚙️</div>
+          <div class="offer-name">Low Equipment Cost</div>
+          <div class="offer-desc">Cleats, shinguards, and a ball. Soccer is one of the most accessible sports in the world — the barrier to entry is almost zero compared to most team sports.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="roles-section">
+      <div class="roles-label" style="color:var(--c-soccer)">Position Breakdown</div>
+      <div class="roles-title">KEY POSITIONS</div>
+      <div class="roles-grid">
+        <div class="role-card">
+          <div class="role-number">01</div>
+          <div class="role-icon">🎯</div>
+          <div class="role-name">Forward</div>
+          <div class="role-sub" style="color:var(--c-soccer)">Goal Scorer</div>
+          <div class="role-desc">Lives off final-third movement, finishing, and creating chances from nothing. Forwards have to be lethal in the smallest of windows — one touch, one chance.</div>
+          <div class="role-traits"><span class="role-trait">Finishing</span><span class="role-trait">Movement</span><span class="role-trait">Speed</span><span class="role-trait">Dribbling</span></div>
+        </div>
+        <div class="role-card">
+          <div class="role-number">02</div>
+          <div class="role-icon">⚡</div>
+          <div class="role-name">Midfielder</div>
+          <div class="role-sub" style="color:var(--c-soccer)">Engine of the Team</div>
+          <div class="role-desc">Controls tempo, covers ground, and connects defense to attack. The most demanding position physically and tactically — a great midfielder changes everything.</div>
+          <div class="role-traits"><span class="role-trait">Passing</span><span class="role-trait">Pressing</span><span class="role-trait">Vision</span><span class="role-trait">Endurance</span></div>
+        </div>
+        <div class="role-card">
+          <div class="role-number">03</div>
+          <div class="role-icon">🛡️</div>
+          <div class="role-name">Defender</div>
+          <div class="role-sub" style="color:var(--c-soccer)">Shutdown Specialist</div>
+          <div class="role-desc">Reads attacking runs, wins aerial duels, and organizes the backline. Modern defenders also need to be comfortable playing out from the back under pressure.</div>
+          <div class="role-traits"><span class="role-trait">Tackling</span><span class="role-trait">Positioning</span><span class="role-trait">Communication</span><span class="role-trait">Aerial</span></div>
+        </div>
+        <div class="role-card">
+          <div class="role-number">04</div>
+          <div class="role-icon">🥅</div>
+          <div class="role-name">Goalkeeper</div>
+          <div class="role-sub" style="color:var(--c-soccer)">Last Line of Defense</div>
+          <div class="role-desc">The only player who can use their hands. GKs must command the box, distribute quickly, and make reflex saves. Mentally, it's the most isolating position in sports.</div>
+          <div class="role-traits"><span class="role-trait">Reflexes</span><span class="role-trait">Distribution</span><span class="role-trait">Command</span><span class="role-trait">Decision-Making</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="why-section">
+      <div class="why-inner">
+        <div class="why-text">
+          <div class="why-label" style="color:var(--c-soccer)">The Case For It</div>
+          <div class="why-title">WHY PLAY SOCCER?</div>
+          <div class="why-body">
+            <p>Soccer develops an athletic base that transfers everywhere. The cardio capacity, footwork coordination, and spatial awareness you build playing soccer make you a better athlete in general.</p>
+            <p>It's also the most globally connected sport there is. Playing soccer opens doors socially and culturally that no other sport can match — a shared language in 200+ countries.</p>
+          </div>
+          <div class="why-callout">
+            <div class="why-callout-label" style="color:var(--c-soccer)">The Edge</div>
+            <div class="why-callout-text">Soccer's massive college recruiting base and worldwide infrastructure mean there's always a next level to aim for — regardless of where you start.</div>
+          </div>
+        </div>
+        <div class="why-stats">
+          <div class="why-stat-row"><div class="why-stat-num" style="color:var(--c-soccer)">265M</div><div><div class="why-stat-label">Registered Players</div><div class="why-stat-val">Most Players of Any Sport</div></div></div>
+          <div class="why-stat-row"><div class="why-stat-num" style="color:var(--c-soccer)">7+ mi</div><div><div class="why-stat-label">Per Game Distance</div><div class="why-stat-val">More Than Any Team Sport</div></div></div>
+          <div class="why-stat-row"><div class="why-stat-num" style="color:var(--c-soccer)">200+</div><div><div class="why-stat-label">Countries</div><div class="why-stat-val">FIFA Member Associations</div></div></div>
+          <div class="why-stat-row"><div class="why-stat-num" style="color:var(--c-soccer)">+28%</div><div><div class="why-stat-label">US Youth Growth</div><div class="why-stat-val">Over the Last Decade</div></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end soccer panel -->
+
+  <!-- ===== BASKETBALL ===== -->
+  <div class="sport-panel" id="panel-basketball">
+
+    <div class="panel-hero">
+      <div class="panel-headline">
+        <div class="panel-sport-label" style="color:var(--c-basketball)">The Indoor Game</div>
+        <div class="panel-sport-name">BASKETBALL</div>
+        <p class="panel-sport-tagline">Invented in 1891, perfected over a century. Basketball rewards athleticism, creativity, and individual brilliance within a team structure — and it never stops moving.</p>
+      </div>
+      <div class="panel-quick-facts">
+        <div class="qf-row">
+          <div class="qf-num" style="color:var(--c-basketball)">5</div>
+          <div><div class="qf-label">Players Per Side</div><div class="qf-val">Most Impactful Per Player</div></div>
+        </div>
+        <div class="qf-row">
+          <div class="qf-num" style="color:var(--c-basketball)">2.5mi</div>
+          <div><div class="qf-label">Distance Per Game</div><div class="qf-val">Avg. NBA Player</div></div>
+        </div>
+        <div class="qf-row">
+          <div class="qf-num" style="color:var(--c-basketball)">48</div>
+          <div><div class="qf-label">Minutes of Play</div><div class="qf-val">Regulation NBA Game</div></div>
+        </div>
+        <div class="qf-row">
+          <div class="qf-num" style="color:var(--c-basketball)">~110</div>
+          <div><div class="qf-label">Points Per Game</div><div class="qf-val">Highest Scoring Team Sport</div></div>
+        </div>
+      </div>
+      <div class="panel-skill-bars">
+        <div class="skill-bars-title">Skill Demands</div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Agility</span><span class="skill-val" style="color:var(--c-basketball)">10/10</span></div><div class="skill-track"><div class="skill-fill" style="width:100%;background:var(--c-basketball)"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Shooting Touch</span><span class="skill-val" style="color:var(--c-basketball)">10/10</span></div><div class="skill-track"><div class="skill-fill" style="width:100%;background:var(--c-basketball)"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Speed</span><span class="skill-val" style="color:var(--c-basketball)">7/10</span></div><div class="skill-track"><div class="skill-fill" style="width:70%;background:var(--c-basketball)"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Strength</span><span class="skill-val" style="color:var(--c-basketball)">8/10</span></div><div class="skill-track"><div class="skill-fill" style="width:80%;background:var(--c-basketball)"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Court Vision</span><span class="skill-val" style="color:var(--c-basketball)">9/10</span></div><div class="skill-track"><div class="skill-fill" style="width:90%;background:var(--c-basketball)"></div></div></div>
+      </div>
+    </div>
+
+    <div class="offers-section">
+      <div class="offers-header">
+        <div class="offers-label" style="color:var(--c-basketball)">What Basketball Gives You</div>
+        <div class="offers-title">WHAT THE SPORT OFFERS</div>
+      </div>
+      <div class="offers-grid">
+        <div class="offer-card">
+          <div class="offer-icon">🏀</div>
+          <div class="offer-name">Individual Expression</div>
+          <div class="offer-desc">More than almost any other sport, basketball rewards individual creativity. Your handles, your shot, your style — you can put your personality on the floor in ways football or baseball don't allow.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">🔥</div>
+          <div class="offer-name">Explosive Athleticism</div>
+          <div class="offer-desc">First step quickness, vertical leap, and change-of-direction are all on display every possession. Basketball builds some of the most explosive athletes in any sport.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">⬆️</div>
+          <div class="offer-name">High Game Pace</div>
+          <div class="offer-desc">The shot clock means constant action. Unlike baseball or football, there are very few dead moments in basketball — you're moving or reacting almost the entire game.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">👟</div>
+          <div class="offer-name">Accessible Anywhere</div>
+          <div class="offer-desc">A hoop and a ball is all it takes. Courts exist in nearly every park, gym, and driveway in America. You can work on your game 365 days a year, alone or with others.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">🤝</div>
+          <div class="offer-name">5-on-5 Chemistry</div>
+          <div class="offer-desc">With only 5 players a side, every player is involved constantly. Chemistry, communication, and trust matter more per possession here than in any larger-roster sport.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">🎓</div>
+          <div class="offer-name">Massive Recruiting Pipeline</div>
+          <div class="offer-desc">More scholarships, more programs, more exposure — basketball has one of the most developed college recruiting ecosystems in American sports at every level.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="roles-section">
+      <div class="roles-label" style="color:var(--c-basketball)">Position Breakdown</div>
+      <div class="roles-title">THE FIVE POSITIONS</div>
+      <div class="roles-grid">
+        <div class="role-card">
+          <div class="role-number">1</div>
+          <div class="role-icon">🎯</div>
+          <div class="role-name">Point Guard</div>
+          <div class="role-sub" style="color:var(--c-basketball)">Floor General</div>
+          <div class="role-desc">Runs the offense, sets the pace, and makes everyone around them better. The PG sees the whole floor and makes the right play under pressure — every possession.</div>
+          <div class="role-traits"><span class="role-trait">Handles</span><span class="role-trait">Passing</span><span class="role-trait">Court Vision</span><span class="role-trait">Leadership</span></div>
+        </div>
+        <div class="role-card">
+          <div class="role-number">2</div>
+          <div class="role-icon">🔫</div>
+          <div class="role-name">Shooting Guard</div>
+          <div class="role-sub" style="color:var(--c-basketball)">Scorer</div>
+          <div class="role-desc">Scores off the catch, off the dribble, and in transition. SGS create their own shot anywhere on the floor and have the athleticism to defend the opposing team's best wing.</div>
+          <div class="role-traits"><span class="role-trait">Shooting</span><span class="role-trait">Off-Ball Movement</span><span class="role-trait">Athleticism</span></div>
+        </div>
+        <div class="role-card">
+          <div class="role-number">4/5</div>
+          <div class="role-icon">💪</div>
+          <div class="role-name">Big (PF / C)</div>
+          <div class="role-sub" style="color:var(--c-basketball)">Interior Anchor</div>
+          <div class="role-desc">Controls the paint on both ends. Bigs set screens, secure rebounds, protect the rim, and in the modern game, stretch the floor with the ability to shoot from distance.</div>
+          <div class="role-traits"><span class="role-trait">Rebounding</span><span class="role-trait">Shot Blocking</span><span class="role-trait">Screening</span><span class="role-trait">Post Play</span></div>
+        </div>
+        <div class="role-card">
+          <div class="role-number">3</div>
+          <div class="role-icon">⚡</div>
+          <div class="role-name">Small Forward</div>
+          <div class="role-sub" style="color:var(--c-basketball)">The Versatile Wing</div>
+          <div class="role-desc">Can guard 1 through 4, score from anywhere, and make plays in transition. The small forward is often the most complete athlete on the floor — length, skill, and IQ all in one.</div>
+          <div class="role-traits"><span class="role-trait">Versatility</span><span class="role-trait">Defense</span><span class="role-trait">Scoring</span><span class="role-trait">Playmaking</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="why-section">
+      <div class="why-inner">
+        <div class="why-text">
+          <div class="why-label" style="color:var(--c-basketball)">The Case For It</div>
+          <div class="why-title">WHY PLAY BASKETBALL?</div>
+          <div class="why-body">
+            <p>Basketball is one of the few sports where a single great player can genuinely change the outcome — which means individual improvement translates directly into team results. Every hour you put in shows up on game day.</p>
+            <p>The culture around basketball — the sneakers, the music, the style — is woven into mainstream culture in a way no other sport matches. It's not just a sport, it's a whole world.</p>
+          </div>
+          <div class="why-callout">
+            <div class="why-callout-label" style="color:var(--c-basketball)">The Edge</div>
+            <div class="why-callout-text">With only 5 players on the court, every single possession matters. Your individual growth has a direct, visible impact on the game in a way that's hard to find in larger-roster sports.</div>
+          </div>
+        </div>
+        <div class="why-stats">
+          <div class="why-stat-row"><div class="why-stat-num" style="color:var(--c-basketball)">1891</div><div><div class="why-stat-label">Invented</div><div class="why-stat-val">Dr. James Naismith, Springfield MA</div></div></div>
+          <div class="why-stat-row"><div class="why-stat-num" style="color:var(--c-basketball)">~110</div><div><div class="why-stat-label">Points Per Game</div><div class="why-stat-val">Highest Scoring Team Sport</div></div></div>
+          <div class="why-stat-row"><div class="why-stat-num" style="color:var(--c-basketball)">2.45B</div><div><div class="why-stat-label">Global Fans</div><div class="why-stat-val">Second Most Watched Sport Worldwide</div></div></div>
+          <div class="why-stat-row"><div class="why-stat-num" style="color:var(--c-basketball)">+15%</div><div><div class="why-stat-label">US Youth Growth</div><div class="why-stat-val">Over the Last Decade</div></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end basketball panel -->
+
+  <!-- ===== FOOTBALL ===== -->
+  <div class="sport-panel" id="panel-football">
+
+    <div class="panel-hero">
+      <div class="panel-headline">
+        <div class="panel-sport-label" style="color:var(--c-football)">America's Sport</div>
+        <div class="panel-sport-name">FOOTBALL</div>
+        <p class="panel-sport-tagline">60 minutes of war. Football is the most strategically complex team sport ever created — 22 specialists, each with a unique role, executing a coordinated plan on every single snap.</p>
+      </div>
+      <div class="panel-quick-facts">
+        <div class="qf-row">
+          <div class="qf-num" style="color:var(--c-football)">22</div>
+          <div><div class="qf-label">Players on Field</div><div class="qf-val">11 per side, most specialized</div></div>
+        </div>
+        <div class="qf-row">
+          <div class="qf-num" style="color:var(--c-football)">60</div>
+          <div><div class="qf-label">Minutes of Play</div><div class="qf-val">~3.5 Hours Total Game Time</div></div>
+        </div>
+        <div class="qf-row">
+          <div class="qf-num" style="color:var(--c-football)">~22</div>
+          <div><div class="qf-label">Points Per Team</div><div class="qf-val">NFL Average Score</div></div>
+        </div>
+        <div class="qf-row">
+          <div class="qf-num" style="color:var(--c-football)">100+</div>
+          <div><div class="qf-label">Players on Roster</div><div class="qf-val">Largest Roster of Any Team Sport</div></div>
+        </div>
+      </div>
+      <div class="panel-skill-bars">
+        <div class="skill-bars-title">Skill Demands</div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Tactical IQ</span><span class="skill-val" style="color:var(--c-football)">10/10</span></div><div class="skill-track"><div class="skill-fill" style="width:100%;background:var(--c-football)"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Strength</span><span class="skill-val" style="color:var(--c-football)">10/10</span></div><div class="skill-track"><div class="skill-fill" style="width:100%;background:var(--c-football)"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Explosive Speed</span><span class="skill-val" style="color:var(--c-football)">9/10</span></div><div class="skill-track"><div class="skill-fill" style="width:90%;background:var(--c-football)"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Contact Tolerance</span><span class="skill-val" style="color:var(--c-football)">10/10</span></div><div class="skill-track"><div class="skill-fill" style="width:100%;background:var(--c-football)"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Specialization</span><span class="skill-val" style="color:var(--c-football)">10/10</span></div><div class="skill-track"><div class="skill-fill" style="width:100%;background:var(--c-football)"></div></div></div>
+      </div>
+    </div>
+
+    <div class="offers-section">
+      <div class="offers-header">
+        <div class="offers-label" style="color:var(--c-football)">What Football Gives You</div>
+        <div class="offers-title">WHAT THE SPORT OFFERS</div>
+      </div>
+      <div class="offers-grid">
+        <div class="offer-card">
+          <div class="offer-icon">🧠</div>
+          <div class="offer-name">Deepest Strategy</div>
+          <div class="offer-desc">No other sport has the playbook complexity of football. Hundreds of formations, assignments, and coverages — every player needs to know exactly what to do before the snap.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">💪</div>
+          <div class="offer-name">Peak Physical Development</div>
+          <div class="offer-desc">Football builds raw strength, explosive power, and body composition at levels unmatched in most sports. The offseason training culture alone produces elite athletes.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">🎯</div>
+          <div class="offer-name">Role Specialization</div>
+          <div class="offer-desc">Football has a position for every body type and skill set. Whether you're 5'9" and fast or 6'5" and physical, there's a role specifically designed for what you bring.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">🏟️</div>
+          <div class="offer-name">Biggest Stage</div>
+          <div class="offer-desc">In America, nothing compares to football's cultural footprint. Friday nights, Saturdays, Super Bowl Sunday — football carries a cultural weight no other sport touches domestically.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">🤝</div>
+          <div class="offer-name">Ultimate Team Sport</div>
+          <div class="offer-desc">11 players must execute a single plan in perfect coordination. One broken assignment and the play fails. Football builds discipline and accountability unlike anything else.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">🎓</div>
+          <div class="offer-name">Most College Scholarships</div>
+          <div class="offer-desc">FBS football programs offer 85 full scholarships alone. Across all divisions, football has more scholarship opportunities than any other college sport in America.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="roles-section">
+      <div class="roles-label" style="color:var(--c-football)">Position Breakdown</div>
+      <div class="roles-title">KEY POSITIONS</div>
+      <div class="roles-grid">
+        <div class="role-card">
+          <div class="role-number">QB</div>
+          <div class="role-icon">🎯</div>
+          <div class="role-name">Quarterback</div>
+          <div class="role-sub" style="color:var(--c-football)">Field General</div>
+          <div class="role-desc">The most demanding position in sports. The QB reads defenses pre-snap, makes protection calls, and delivers the ball accurately under pressure — every single play.</div>
+          <div class="role-traits"><span class="role-trait">Arm Talent</span><span class="role-trait">Decision-Making</span><span class="role-trait">Leadership</span><span class="role-trait">Pocket Awareness</span></div>
+        </div>
+        <div class="role-card">
+          <div class="role-number">WR</div>
+          <div class="role-icon">⚡</div>
+          <div class="role-name">Wide Receiver</div>
+          <div class="role-sub" style="color:var(--c-football)">Speed & Route Running</div>
+          <div class="role-desc">Creates separation with precise route running and elite speed. WRs must catch in traffic, block on the perimeter, and be a reliable target when everything else breaks down.</div>
+          <div class="role-traits"><span class="role-trait">Speed</span><span class="role-trait">Route Running</span><span class="role-trait">Catching</span><span class="role-trait">Release</span></div>
+        </div>
+        <div class="role-card">
+          <div class="role-number">OL</div>
+          <div class="role-icon">🏋️</div>
+          <div class="role-name">Offensive Line</div>
+          <div class="role-sub" style="color:var(--c-football)">The Foundation</div>
+          <div class="role-desc">Five players who protect the QB and create running lanes. No glory, no stats — just technique, strength, and intelligence. The best offenses in football start up front.</div>
+          <div class="role-traits"><span class="role-trait">Strength</span><span class="role-trait">Footwork</span><span class="role-trait">Pass Protection</span><span class="role-trait">Communication</span></div>
+        </div>
+        <div class="role-card">
+          <div class="role-number">DB</div>
+          <div class="role-icon">🛡️</div>
+          <div class="role-name">Defensive Back</div>
+          <div class="role-sub" style="color:var(--c-football)">Secondary Coverage</div>
+          <div class="role-desc">Cover elite receivers in 1-on-1 situations with zero margin for error. DBs must flip their hips and run with anyone while staying disciplined in their assignment.</div>
+          <div class="role-traits"><span class="role-trait">Coverage</span><span class="role-trait">Hip Flexibility</span><span class="role-trait">Ball Hawking</span><span class="role-trait">Tackling</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="why-section">
+      <div class="why-inner">
+        <div class="why-text">
+          <div class="why-label" style="color:var(--c-football)">The Case For It</div>
+          <div class="why-title">WHY PLAY FOOTBALL?</div>
+          <div class="why-body">
+            <p>Football builds a specific kind of toughness — mental and physical — that's hard to find anywhere else. Playing through contact, executing under pressure, and locking into a role within a larger system all develop characteristics that carry into everything you do.</p>
+            <p>The physical development that comes with serious football training is unparalleled. Linemen, linebackers, and skill positions all develop elite strength and athleticism through sport-specific demands.</p>
+          </div>
+          <div class="why-callout">
+            <div class="why-callout-label" style="color:var(--c-football)">The Edge</div>
+            <div class="why-callout-text">Football has more college scholarship money available than any other American sport — and with specialization, players with specific skills have clear, definable paths to the next level.</div>
+          </div>
+        </div>
+        <div class="why-stats">
+          <div class="why-stat-row"><div class="why-stat-num" style="color:var(--c-football)">85</div><div><div class="why-stat-label">FBS Scholarships</div><div class="why-stat-val">Per School — Most of Any Sport</div></div></div>
+          <div class="why-stat-row"><div class="why-stat-num" style="color:var(--c-football)">~112M</div><div><div class="why-stat-label">Super Bowl Viewers</div><div class="why-stat-val">Most Watched Annual US Event</div></div></div>
+          <div class="why-stat-row"><div class="why-stat-num" style="color:var(--c-football)">100+</div><div><div class="why-stat-label">Roster Size</div><div class="why-stat-val">A Position for Every Athlete</div></div></div>
+          <div class="why-stat-row"><div class="why-stat-num" style="color:var(--c-football)">1869</div><div><div class="why-stat-label">First Game</div><div class="why-stat-val">Rutgers vs Princeton</div></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end football panel -->
+
+  <!-- ===== BASEBALL ===== -->
+  <div class="sport-panel" id="panel-baseball">
+
+    <div class="panel-hero">
+      <div class="panel-headline">
+        <div class="panel-sport-label" style="color:var(--c-baseball)">America's Pastime</div>
+        <div class="panel-sport-name">BASEBALL</div>
+        <p class="panel-sport-tagline">The most skill-based sport alive. Baseball demands elite hand-eye coordination, mental patience, and split-second execution — in a game that punishes failure more than any other.</p>
+      </div>
+      <div class="panel-quick-facts">
+        <div class="qf-row">
+          <div class="qf-num" style="color:var(--c-baseball)">9</div>
+          <div><div class="qf-label">Players Per Side</div><div class="qf-val">Each With a Defined Role</div></div>
+        </div>
+        <div class="qf-row">
+          <div class="qf-num" style="color:var(--c-baseball)">~3hr</div>
+          <div><div class="qf-label">Game Length</div><div class="qf-val">Longest of Any Major Team Sport</div></div>
+        </div>
+        <div class="qf-row">
+          <div class="qf-num" style="color:var(--c-baseball)">162</div>
+          <div><div class="qf-label">Games Per Season</div><div class="qf-val">Most of Any Pro Sport</div></div>
+        </div>
+        <div class="qf-row">
+          <div class="qf-num" style="color:var(--c-baseball)">100mph</div>
+          <div><div class="qf-label">Top Pitch Speed</div><div class="qf-val">0.4 Seconds to React</div></div>
+        </div>
+      </div>
+      <div class="panel-skill-bars">
+        <div class="skill-bars-title">Skill Demands</div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Hand-Eye Coord.</span><span class="skill-val" style="color:var(--c-baseball)">10/10</span></div><div class="skill-track"><div class="skill-fill" style="width:100%;background:var(--c-baseball)"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Skill Complexity</span><span class="skill-val" style="color:var(--c-baseball)">9/10</span></div><div class="skill-track"><div class="skill-fill" style="width:90%;background:var(--c-baseball)"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Mental Toughness</span><span class="skill-val" style="color:var(--c-baseball)">10/10</span></div><div class="skill-track"><div class="skill-fill" style="width:100%;background:var(--c-baseball)"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Arm Strength</span><span class="skill-val" style="color:var(--c-baseball)">8/10</span></div><div class="skill-track"><div class="skill-fill" style="width:80%;background:var(--c-baseball)"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span class="skill-name">Explosive Burst</span><span class="skill-val" style="color:var(--c-baseball)">7/10</span></div><div class="skill-track"><div class="skill-fill" style="width:70%;background:var(--c-baseball)"></div></div></div>
+      </div>
+    </div>
+
+    <div class="offers-section">
+      <div class="offers-header">
+        <div class="offers-label" style="color:var(--c-baseball)">What Baseball Gives You</div>
+        <div class="offers-title">WHAT THE SPORT OFFERS</div>
+      </div>
+      <div class="offers-grid">
+        <div class="offer-card">
+          <div class="offer-icon">🎯</div>
+          <div class="offer-name">Elite Hand-Eye</div>
+          <div class="offer-desc">Hitting a 100mph fastball is widely considered the hardest skill in sports. The hand-eye coordination and reaction time you build in baseball is unlike anything else.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">🧠</div>
+          <div class="offer-name">Mental Discipline</div>
+          <div class="offer-desc">Baseball is a failure sport — the best hitters fail 70% of the time. The mental framework you build for dealing with slumps, pressure, and failure is invaluable.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">📊</div>
+          <div class="offer-name">Most Data-Rich</div>
+          <div class="offer-desc">No sport has more statistics than baseball. It's the birthplace of modern sports analytics — and players who understand the data have a real edge at higher levels.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">⚾</div>
+          <div class="offer-name">Pitching as an Art</div>
+          <div class="offer-desc">The battery — pitcher and catcher — is the most unique relationship in team sports. Pitching combines physical mechanics, sequencing strategy, and mental chess at every count.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">🌞</div>
+          <div class="offer-name">Longest Season</div>
+          <div class="offer-desc">162 games means more reps, more data, and more opportunities to compete. Baseball teaches you how to stay locked in over a long season — a different kind of mental challenge.</div>
+        </div>
+        <div class="offer-card">
+          <div class="offer-icon">🎓</div>
+          <div class="offer-name">Deep College Recruiting</div>
+          <div class="offer-desc">Baseball has one of the most robust college recruiting structures in America, with programs at every division and a clear minor league pathway beyond that.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="roles-section">
+      <div class="roles-label" style="color:var(--c-baseball)">Position Breakdown</div>
+      <div class="roles-title">KEY POSITIONS</div>
+      <div class="roles-grid">
+        <div class="role-card">
+          <div class="role-number">P</div>
+          <div class="role-icon">🎯</div>
+          <div class="role-name">Pitcher</div>
+          <div class="role-sub" style="color:var(--c-baseball)">Centerpiece of the Defense</div>
+          <div class="role-desc">Controls the game from the mound. A dominant pitcher can shut down an entire lineup — combining mechanics, pitch mix, sequencing, and mental toughness all at once.</div>
+          <div class="role-traits"><span class="role-trait">Velocity</span><span class="role-trait">Movement</span><span class="role-trait">Sequencing</span><span class="role-trait">Composure</span></div>
+        </div>
+        <div class="role-card">
+          <div class="role-number">C</div>
+          <div class="role-icon">🧠</div>
+          <div class="role-name">Catcher</div>
+          <div class="role-sub" style="color:var(--c-baseball)">The Field General</div>
+          <div class="role-desc">Calls pitches, frames the zone, blocks balls in the dirt, and controls the running game. The catcher knows more about what's happening on the field than anyone else.</div>
+          <div class="role-traits"><span class="role-trait">Game Calling</span><span class="role-trait">Blocking</span><span class="role-trait">Arm Strength</span><span class="role-trait">Leadership</span></div>
+        </div>
+        <div class="role-card">
+          <div class="role-number">SS</div>
+          <div class="role-icon">⚡</div>
+          <div class="role-name">Shortstop</div>
+          <div class="role-sub" style="color:var(--c-baseball)">Best Athlete on the Field</div>
+          <div class="role-desc">Covers the most ground of any infielder, makes the hardest throws, and anchors the middle infield. The SS is typically the most complete athlete on a baseball roster.</div>
+          <div class="role-traits"><span class="role-trait">Range</span><span class="role-trait">Arm Strength</span><span class="role-trait">Footwork</span><span class="role-trait">Bat</span></div>
+        </div>
+        <div class="role-card">
+          <div class="role-number">OF</div>
+          <div class="role-icon">🏃</div>
+          <div class="role-name">Outfielder</div>
+          <div class="role-sub" style="color:var(--c-baseball)">Speed & Range</div>
+          <div class="role-desc">Reads off the bat, routes to fly balls, and covers vast amounts of ground. Center fielders in particular need elite speed and instincts to patrol the gaps.</div>
+          <div class="role-traits"><span class="role-trait">Speed</span><span class="role-trait">Routes</span><span class="role-trait">Arm</span><span class="role-trait">Bat Power</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="why-section">
+      <div class="why-inner">
+        <div class="why-text">
+          <div class="why-label" style="color:var(--c-baseball)">The Case For It</div>
+          <div class="why-title">WHY PLAY BASEBALL?</div>
+          <div class="why-body">
+            <p>Baseball teaches something the other sports don't force you to confront as directly: how to fail repeatedly and keep competing anyway. The slump, the strikeout, the bad outing — baseball makes you deal with failure constantly, which builds a mental toughness that lasts.</p>
+            <p>The skill development is also long-term. Unlike other sports where athleticism alone can carry you early, baseball rewards players who invest in technique and baseball IQ as they grow.</p>
+          </div>
+          <div class="why-callout">
+            <div class="why-callout-label" style="color:var(--c-baseball)">The Edge</div>
+            <div class="why-callout-text">Baseball's analytics revolution has opened doors for players who combine skill with intelligence. Understanding your own data — exit velocity, spin rate, launch angle — is a real competitive advantage now.</div>
+          </div>
+        </div>
+        <div class="why-stats">
+          <div class="why-stat-row"><div class="why-stat-num" style="color:var(--c-baseball)">.300</div><div><div class="why-stat-label">Elite Batting Average</div><div class="why-stat-val">Failing 70% of the Time Is Success</div></div></div>
+          <div class="why-stat-row"><div class="why-stat-num" style="color:var(--c-baseball)">162</div><div><div class="why-stat-label">Games Per Season</div><div class="why-stat-val">More Than Any Other Pro Sport</div></div></div>
+          <div class="why-stat-row"><div class="why-stat-num" style="color:var(--c-baseball)">100mph</div><div><div class="why-stat-label">Top Pitch Speed</div><div class="why-stat-val">0.4 Seconds to React</div></div></div>
+          <div class="why-stat-row"><div class="why-stat-num" style="color:var(--c-baseball)">1869</div><div><div class="why-stat-label">First Pro Team</div><div class="why-stat-val">Cincinnati Red Stockings</div></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end baseball panel -->
+
+</div><!-- end sport panels -->
+
+<footer>
+  <div class="footer-logo">PLAYBOOK</div>
+  <ul class="footer-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="sports.html">Sports</a></li>
+    <li><a href="comparison.html">Compare</a></li>
+    <li><a href="simulator.html">Lab</a></li>
+    <li><a href="howimadeit.html">How I Made It</a></li>
+  </ul>
+  <div style="font-size:11px; letter-spacing:2px; text-transform:uppercase; opacity:0.25;">AP CSP Project</div>
+</footer>
+
+<script>
+  function showSport(n) {
+    document.querySelectorAll('.sport-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.sport-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.sport-tab')[n].classList.add('active');
+    document.querySelectorAll('.sport-panel')[n].classList.add('active');
+    document.querySelectorAll('.sport-tab')[n].scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+    window.scrollTo({ top: document.querySelector('.sport-nav').offsetTop - 80, behavior: 'smooth' });
+  }
+
+  // Hover bar animation on offer cards
+  document.querySelectorAll('.offer-card').forEach(card => {
+    const bar = card.querySelector('.offer-top-bar');
+    if (!bar) {
+      const b = document.createElement('div');
+      b.style.cssText = 'position:absolute;top:0;left:0;right:0;height:2px;transform:scaleX(0);transform-origin:left;transition:transform 0.3s;background:var(--accent)';
+      card.style.position = 'relative';
+      card.appendChild(b);
+      card.addEventListener('mouseenter', () => b.style.transform = 'scaleX(1)');
+      card.addEventListener('mouseleave', () => b.style.transform = 'scaleX(0)');
+    }
+  });
+</script>
+
+</body>
+</html>

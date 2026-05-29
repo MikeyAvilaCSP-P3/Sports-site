@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lacrosse — The Athlete's Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,600;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a; --bg2: #111111; --bg3: #161616;
+    --accent: #b8f53a; --accent2: #7dde00;
+    --white: #f0f0f0; --muted: #555; --border: rgba(184,245,58,0.15);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--white); font-family: 'Barlow', sans-serif; overflow-x: hidden; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 48px;
+    background: rgba(10,10,10,0.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px; color: var(--accent); }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    color: var(--white); text-decoration: none;
+    font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+    opacity: 0.7; transition: opacity 0.2s, color 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.active { opacity: 1; color: var(--accent); }
+
+  /* PAGE HERO */
+  .page-hero {
+    padding: 160px 48px 100px;
+    background: var(--bg2); position: relative; overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-bg-text {
+    position: absolute; right: -20px; top: 50%; transform: translateY(-50%);
+    font-family: 'Bebas Neue', sans-serif; font-size: 280px; line-height: 1;
+    color: rgba(184,245,58,0.04); letter-spacing: -10px; user-select: none;
+    white-space: nowrap;
+  }
+  .page-hero-inner { position: relative; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 32px; }
+  .page-tag { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 16px; }
+  .page-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(60px, 9vw, 120px); line-height: 0.9; letter-spacing: 2px; }
+  .page-title span { color: var(--accent); }
+  .page-intro { max-width: 420px; font-size: 15px; line-height: 1.8; opacity: 0.6; font-weight: 300; }
+
+  /* CONTENT SECTIONS */
+  section { padding: 100px 48px; }
+  .section-label { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 12px; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(36px, 4vw, 64px); line-height: 1; margin-bottom: 24px; }
+  .divider { height: 1px; background: var(--border); margin: 0 48px; }
+
+  /* HISTORY */
+  .history { background: var(--bg); }
+  .history-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; margin-top: 48px; }
+  .history-text p { font-size: 15px; line-height: 1.9; opacity: 0.6; margin-bottom: 20px; }
+  .history-text p:last-child { margin-bottom: 0; }
+  .history-facts { display: flex; flex-direction: column; gap: 2px; }
+  .fact-row {
+    background: var(--bg3); border: 1px solid var(--border);
+    padding: 24px 28px; display: flex; align-items: center; gap: 20px;
+    transition: background 0.2s;
+  }
+  .fact-row:hover { background: var(--bg2); }
+  .fact-num { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: var(--accent); min-width: 80px; }
+  .fact-info-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.4; margin-bottom: 4px; }
+  .fact-info-val { font-size: 15px; font-weight: 600; }
+
+  /* POSITIONS */
+  .positions { background: var(--bg2); }
+  .positions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; margin-top: 48px; }
+  .pos-card {
+    background: var(--bg3); border: 1px solid var(--border);
+    padding: 40px 36px; cursor: default;
+    transition: all 0.25s; position: relative; overflow: hidden;
+  }
+  .pos-card:hover { background: #191919; border-color: rgba(184,245,58,0.3); }
+  .pos-number {
+    position: absolute; top: 20px; right: 24px;
+    font-family: 'Bebas Neue', sans-serif; font-size: 80px;
+    color: rgba(184,245,58,0.06); line-height: 1;
+  }
+  .pos-icon { font-size: 36px; margin-bottom: 20px; }
+  .pos-name { font-family: 'Bebas Neue', sans-serif; font-size: 38px; letter-spacing: 1px; margin-bottom: 8px; }
+  .pos-role { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; opacity: 0.8; }
+  .pos-desc { font-size: 14px; line-height: 1.7; opacity: 0.55; margin-bottom: 20px; }
+  .pos-traits { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pos-trait {
+    font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+    border: 1px solid var(--border); padding: 4px 10px; border-radius: 2px; opacity: 0.6;
+  }
+
+  /* FIELD DIAGRAM */
+  .field-section { background: var(--bg); }
+  .field-wrap { margin-top: 48px; background: var(--bg3); border: 1px solid var(--border); padding: 48px; border-radius: 4px; }
+  .field-diagram {
+    position: relative; max-width: 700px; margin: 0 auto;
+    background: #0f1f0f; border: 3px solid rgba(255,255,255,0.15); border-radius: 4px;
+    aspect-ratio: 2/1; overflow: hidden;
+  }
+  /* field markings */
+  .field-diagram::before {
+    content: ''; position: absolute;
+    left: 50%; top: 0; bottom: 0; width: 3px;
+    background: rgba(255,255,255,0.2); transform: translateX(-50%);
+  }
+  .field-circle {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 22%; aspect-ratio: 1;
+    border: 2px solid rgba(255,255,255,0.2); border-radius: 50%;
+  }
+  .crease {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 14%; aspect-ratio: 1; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.3);
+  }
+  .crease-left { left: 5%; background: rgba(184,245,58,0.04); }
+  .crease-right { right: 5%; background: rgba(184,245,58,0.04); }
+  .goal { position: absolute; top: 50%; transform: translateY(-50%); width: 2.5%; aspect-ratio: 0.6; background: rgba(255,255,255,0.25); }
+  .goal-left { left: 4%; }
+  .goal-right { right: 4%; }
+  .field-label {
+    position: absolute; background: var(--bg3); border: 1px solid var(--border);
+    padding: 6px 12px; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+    white-space: nowrap; pointer-events: none;
+  }
+  .label-attack { bottom: 12px; left: 10%; color: var(--accent); }
+  .label-mid { bottom: 12px; left: 50%; transform: translateX(-50%); opacity: 0.6; }
+  .label-defense { bottom: 12px; right: 10%; color: #4a9eff; }
+  .label-goal-l { top: 8px; left: 3%; opacity: 0.5; font-size: 9px; }
+  .label-goal-r { top: 8px; right: 3%; opacity: 0.5; font-size: 9px; }
+  .field-caption { text-align: center; margin-top: 20px; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.3; }
+
+  /* RULES */
+  .rules { background: var(--bg2); }
+  .rules-list { margin-top: 48px; display: flex; flex-direction: column; gap: 2px; }
+  .rule-item {
+    background: var(--bg3); border: 1px solid var(--border);
+    padding: 28px 32px; display: flex; gap: 24px; align-items: flex-start;
+    transition: background 0.2s; cursor: default;
+  }
+  .rule-item:hover { background: #181818; }
+  .rule-num { font-family: 'Bebas Neue', sans-serif; font-size: 42px; color: var(--accent); opacity: 0.4; min-width: 52px; line-height: 1; }
+  .rule-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .rule-desc { font-size: 14px; line-height: 1.7; opacity: 0.55; }
+
+  footer {
+    padding: 48px; display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--border);
+  }
+  .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 3px; color: var(--accent); }
+  .footer-links { display: flex; gap: 24px; list-style: none; }
+  .footer-links a { color: var(--white); text-decoration: none; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.4; transition: opacity 0.2s; }
+  .footer-links a:hover { opacity: 1; }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .page-hero, section { padding-left: 24px; padding-right: 24px; }
+    .history-grid { grid-template-columns: 1fr; }
+    .positions-grid { grid-template-columns: 1fr; }
+    .divider { margin: 0 24px; }
+    footer { flex-direction: column; gap: 20px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">PLAYBOOK</div>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="lacrosse.html" class="active">Lacrosse</a></li>
+    <li><a href="comparison.html">Compare</a></li>
+    <li><a href="simulator.html">Analytics Lab</a></li>
+  </ul>
+</nav>
+
+<div class="page-hero">
+  <div class="hero-bg-text">LACROSSE</div>
+  <div class="page-hero-inner">
+    <div>
+      <div class="page-tag">The Creator's Game</div>
+      <div class="page-title">THE<br><span>FASTEST</span><br>GAME ON<br>TWO FEET</div>
+    </div>
+    <p class="page-intro">Lacrosse is the oldest team sport in North America — born from Indigenous tradition, forged into one of the most dynamic, physically demanding sports in the world. Speed, precision, and IQ all in one.</p>
+  </div>
+</div>
+
+<section class="history">
+  <div class="section-label">Origins</div>
+  <div class="section-title">HISTORY OF<br>THE GAME</div>
+  <div class="history-grid">
+    <div class="history-text">
+      <p>Lacrosse is considered the oldest team sport in North America, with roots going back hundreds of years among the Indigenous peoples of what is now Canada and the United States. Originally called <em>"The Creator's Game,"</em> it was played for spiritual reasons, conflict resolution, and physical conditioning.</p>
+      <p>Early games could involve hundreds of players on a field stretching for miles, lasting from sunrise to sunset. The sport carried deep cultural significance — it was believed to be a gift from the Creator, played for his enjoyment and for the healing and strengthening of the people.</p>
+      <p>European colonizers first documented the sport in the 1630s, with French missionaries noting the curved stick reminded them of a bishop's staff ("la crosse"). By the 19th century, the modern rules began forming in Canada, and today the sport has exploded globally with the establishment of the World Lacrosse Championship and growing NCAA programs.</p>
+    </div>
+    <div class="history-facts">
+      <div class="fact-row">
+        <div class="fact-num">500+</div>
+        <div class="fact-info">
+          <div class="fact-info-label">Years of History</div>
+          <div class="fact-info-val">North America's Oldest Team Sport</div>
+        </div>
+      </div>
+      <div class="fact-row">
+        <div class="fact-num">1867</div>
+        <div class="fact-info">
+          <div class="fact-info-label">Formalized</div>
+          <div class="fact-info-val">First Official Rules Written in Canada</div>
+        </div>
+      </div>
+      <div class="fact-row">
+        <div class="fact-num">100mi/h</div>
+        <div class="fact-info">
+          <div class="fact-info-label">Top Shot Speed</div>
+          <div class="fact-info-val">Fastest Recorded Shot Velocity</div>
+        </div>
+      </div>
+      <div class="fact-row">
+        <div class="fact-num">1904</div>
+        <div class="fact-info">
+          <div class="fact-info-label">Olympic History</div>
+          <div class="fact-info-val">Featured in 1904 and 1908 Olympics</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="positions">
+  <div class="section-label">Roster Breakdown</div>
+  <div class="section-title">THE FOUR<br>POSITIONS</div>
+  <div class="positions-grid">
+    <div class="pos-card">
+      <div class="pos-number">01</div>
+      <div class="pos-icon">🥍</div>
+      <div class="pos-name">Attack</div>
+      <div class="pos-role">Primary Scoring Threat</div>
+      <div class="pos-desc">3 attackmen stay near the offensive end. They are the primary goal scorers, requiring elite stick handling, shooting accuracy, and creativity around the crease. Must dodge, feed cutters, and generate pressure constantly.</div>
+      <div class="pos-traits"><span class="pos-trait">Shooting</span><span class="pos-trait">Dodging</span><span class="pos-trait">Stick Skills</span><span class="pos-trait">Vision</span></div>
+    </div>
+    <div class="pos-card">
+      <div class="pos-number">02</div>
+      <div class="pos-icon">⚡</div>
+      <div class="pos-name">Midfield</div>
+      <div class="pos-role">Engine of the Team</div>
+      <div class="pos-desc">3 midfielders run the full length of the field, transitioning between offense and defense. They are typically the most conditioned players on the field — requiring both offensive skill and defensive grit.</div>
+      <div class="pos-traits"><span class="pos-trait">Endurance</span><span class="pos-trait">Speed</span><span class="pos-trait">Two-Way Play</span><span class="pos-trait">Ground Balls</span></div>
+    </div>
+    <div class="pos-card">
+      <div class="pos-number">03</div>
+      <div class="pos-icon">🛡️</div>
+      <div class="pos-name">Defense</div>
+      <div class="pos-role">Last Line of Protection</div>
+      <div class="pos-desc">3 defenders protect the crease, typically carrying longer poles (6 feet). They must neutralize dangerous attackmen through positioning, stick checks, and physicality. Communication is critical among defenders.</div>
+      <div class="pos-traits"><span class="pos-trait">Physicality</span><span class="pos-trait">Positioning</span><span class="pos-trait">Communication</span><span class="pos-trait">Checking</span></div>
+    </div>
+    <div class="pos-card">
+      <div class="pos-number">04</div>
+      <div class="pos-icon">🥅</div>
+      <div class="pos-name">Goalie</div>
+      <div class="pos-role">The Last Defender</div>
+      <div class="pos-desc">The goalie uses a wider-pocketed stick and must stop shots coming at 60–100mph from close range. Beyond saving shots, a great goalie directs the defense, outlets clears, and reads shooter tendencies.</div>
+      <div class="pos-traits"><span class="pos-trait">Reflexes</span><span class="pos-trait">Leadership</span><span class="pos-trait">Mental Toughness</span><span class="pos-trait">Clearing</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="field-section">
+  <div class="section-label">Field Breakdown</div>
+  <div class="section-title">THE FIELD</div>
+  <div class="field-wrap">
+    <div class="field-diagram">
+      <div class="field-circle"></div>
+      <div class="crease crease-left"></div>
+      <div class="crease crease-right"></div>
+      <div class="goal goal-left"></div>
+      <div class="goal goal-right"></div>
+      <div class="field-label label-attack">⬛ Attack Zone</div>
+      <div class="field-label label-mid">Midfield</div>
+      <div class="field-label label-defense">Defense Zone ⬛</div>
+      <div class="field-label label-goal-l">Goal</div>
+      <div class="field-label label-goal-r">Goal</div>
+    </div>
+    <div class="field-caption">110 yards × 60 yards — Regulation Lacrosse Field</div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="rules">
+  <div class="section-label">Know the Game</div>
+  <div class="section-title">KEY RULES</div>
+  <div class="rules-list">
+    <div class="rule-item">
+      <div class="rule-num">01</div>
+      <div>
+        <div class="rule-title">Out of Bounds</div>
+        <div class="rule-desc">If the ball goes out of bounds off a shot, possession goes to the team whose player was closest to the ball when it went out. On a pass or carry, the last team to touch it loses possession.</div>
+      </div>
+    </div>
+    <div class="rule-item">
+      <div class="rule-num">02</div>
+      <div>
+        <div class="rule-title">The Crease Rule</div>
+        <div class="rule-desc">Only the goalie may stand inside the crease. Any offensive player stepping into the crease or scoring while in the crease results in a disallowed goal. Defensive players may enter but lose the ball if they carry it in.</div>
+      </div>
+    </div>
+    <div class="rule-item">
+      <div class="rule-num">03</div>
+      <div>
+        <div class="rule-title">Offsides</div>
+        <div class="rule-desc">Each team must keep at least 3 players on the attack side and 4 on the defensive side at all times (including the goalie). Violating this results in an immediate offsides penalty and turnover.</div>
+      </div>
+    </div>
+    <div class="rule-item">
+      <div class="rule-num">04</div>
+      <div>
+        <div class="rule-title">Slashing & Illegal Checks</div>
+        <div class="rule-desc">Players may check the stick and gloved hands of an opponent but cannot slash the body, hit from behind, or target the head. Illegal checks result in personal fouls and time-serving penalties.</div>
+      </div>
+    </div>
+    <div class="rule-item">
+      <div class="rule-num">05</div>
+      <div>
+        <div class="rule-title">Shot Clock (NCAA)</div>
+        <div class="rule-desc">College lacrosse features a 60-second shot clock. When your team crosses into the attack zone, a 60-second shot clock begins. Failure to shoot on cage resets possession — keeping games fast-paced and high scoring.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">PLAYBOOK</div>
+  <ul class="footer-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="lacrosse.html">Lacrosse</a></li>
+    <li><a href="comparison.html">Compare</a></li>
+    <li><a href="simulator.html">Lab</a></li>
+  </ul>
+  <div style="font-size:11px; letter-spacing:2px; text-transform:uppercase; opacity:0.25;">AP CSP Project</div>
+</footer>
+
+</body>
+</html>

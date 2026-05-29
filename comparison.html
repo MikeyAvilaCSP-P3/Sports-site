@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compare Sports — The Athlete's Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,600;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a; --bg2: #111111; --bg3: #161616;
+    --accent: #b8f53a; --accent2: #7dde00;
+    --white: #f0f0f0; --border: rgba(184,245,58,0.15);
+    --c-lacrosse: #b8f53a;
+    --c-soccer: #4a9eff;
+    --c-basketball: #ff7a2f;
+    --c-football: #ff4466;
+    --c-baseball: #f0c040;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--white); font-family: 'Barlow', sans-serif; overflow-x: hidden; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 48px;
+    background: rgba(10,10,10,0.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px; color: var(--accent); }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    color: var(--white); text-decoration: none;
+    font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+    opacity: 0.7; transition: opacity 0.2s, color 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.active { opacity: 1; color: var(--accent); }
+
+  .page-hero {
+    padding: 160px 48px 100px; background: var(--bg2);
+    border-bottom: 1px solid var(--border); position: relative; overflow: hidden;
+  }
+  .hero-bg-text {
+    position: absolute; right: -20px; top: 50%; transform: translateY(-50%);
+    font-family: 'Bebas Neue', sans-serif; font-size: 220px; line-height: 1;
+    color: rgba(184,245,58,0.03); letter-spacing: -8px; user-select: none;
+    white-space: nowrap;
+  }
+  .page-hero-inner { position: relative; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 32px; }
+  .page-tag { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 16px; }
+  .page-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(60px, 9vw, 110px); line-height: 0.9; letter-spacing: 2px; }
+  .page-title span { color: var(--accent); }
+  .page-intro { max-width: 400px; font-size: 15px; line-height: 1.8; opacity: 0.6; font-weight: 300; }
+
+  section { padding: 80px 48px; }
+  .section-label { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 12px; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(36px, 4vw, 60px); line-height: 1; margin-bottom: 40px; }
+  .divider { height: 1px; background: var(--border); margin: 0 48px; }
+
+  /* SPORT LEGEND */
+  .sport-legend { display: flex; gap: 32px; flex-wrap: wrap; margin-bottom: 48px; }
+  .legend-item { display: flex; align-items: center; gap: 10px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .legend-name { font-size: 13px; font-weight: 600; letter-spacing: 1px; }
+
+  /* COMPARISON TABLE */
+  .compare-table-section { background: var(--bg); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    padding: 20px 24px; text-align: left;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    border-bottom: 2px solid var(--border);
+    font-weight: 700;
+  }
+  thead th:first-child { color: var(--white); opacity: 0.4; }
+  th.col-lacrosse { color: var(--c-lacrosse); }
+  th.col-soccer { color: var(--c-soccer); }
+  th.col-basketball { color: var(--c-basketball); }
+  th.col-football { color: var(--c-football); }
+  th.col-baseball { color: var(--c-baseball); }
+  th .sport-emoji { font-size: 20px; display: block; margin-bottom: 4px; }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    transition: background 0.15s;
+  }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+  td {
+    padding: 20px 24px; font-size: 14px; vertical-align: middle;
+  }
+  td:first-child { font-weight: 600; font-size: 13px; letter-spacing: 1px; opacity: 0.7; }
+
+  /* Star rating */
+  .stars { display: flex; gap: 3px; align-items: center; }
+  .star { font-size: 14px; opacity: 0.2; transition: opacity 0.1s; }
+  .star.on { opacity: 1; }
+
+  /* Bar variant */
+  .bar-cell { display: flex; align-items: center; gap: 12px; }
+  .bar-track { flex: 1; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; max-width: 140px; }
+  .bar-fill { height: 4px; border-radius: 2px; }
+  .bar-val { font-size: 12px; font-weight: 700; min-width: 26px; }
+
+  /* Tag cell */
+  .tag-cell { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 2px; font-weight: 600;
+  }
+
+  /* BAR CHART */
+  .bar-chart-section { background: var(--bg2); }
+  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 16px; }
+  .chart-item { }
+  .chart-title { font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px; opacity: 0.7; }
+  .chart-bars { display: flex; flex-direction: column; gap: 14px; }
+  .chart-row { display: flex; align-items: center; gap: 12px; }
+  .chart-sport-name { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; min-width: 90px; font-weight: 600; }
+  .chart-bar-outer { flex: 1; height: 8px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; }
+  .chart-bar-inner { height: 8px; border-radius: 4px; transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1); }
+  .chart-pct { font-size: 12px; font-weight: 700; min-width: 36px; text-align: right; }
+
+  /* INJURY/CONTACT RADAR */
+  .contact-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin-top: 16px; }
+  .contact-card {
+    background: var(--bg3); border: 1px solid var(--border);
+    padding: 32px 28px; text-align: center;
+    transition: all 0.25s;
+  }
+  .contact-card:hover { transform: translateY(-4px); }
+  .contact-emoji { font-size: 40px; margin-bottom: 16px; }
+  .contact-sport { font-family: 'Bebas Neue', sans-serif; font-size: 28px; margin-bottom: 12px; }
+  .contact-level {
+    display: inline-block; padding: 4px 12px; border-radius: 2px;
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .level-high { background: rgba(255,68,102,0.2); color: #ff4466; }
+  .level-med { background: rgba(255,122,47,0.2); color: #ff7a2f; }
+  .level-low { background: rgba(74,158,255,0.2); color: #4a9eff; }
+  .contact-desc { font-size: 12px; line-height: 1.7; opacity: 0.5; }
+
+  footer {
+    padding: 48px; display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--border);
+  }
+  .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 3px; color: var(--accent); }
+  .footer-links { display: flex; gap: 24px; list-style: none; }
+  .footer-links a { color: var(--white); text-decoration: none; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.4; transition: opacity 0.2s; }
+  .footer-links a:hover { opacity: 1; }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .page-hero, section { padding-left: 24px; padding-right: 24px; }
+    .chart-grid { grid-template-columns: 1fr; }
+    .contact-grid { grid-template-columns: 1fr 1fr; }
+    .divider { margin: 0 24px; }
+    footer { flex-direction: column; gap: 20px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">PLAYBOOK</div>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="sports.html">Sports</a></li>
+    <li><a href="comparison.html" class="active">Compare</a></li>
+    <li><a href="simulator.html">Analytics Lab</a></li>
+    <li><a href="howimadeit.html">How I Made It</a></li>
+  </ul>
+</nav>
+
+<div class="page-hero">
+  <div class="hero-bg-text">COMPARE</div>
+  <div class="page-hero-inner">
+    <div>
+      <div class="page-tag">Cross-Sport Analysis</div>
+      <div class="page-title">SPORT VS<br><span>SPORT</span></div>
+    </div>
+    <p class="page-intro">Five sports. Twelve traits. One data-driven breakdown. See how Lacrosse, Soccer, Basketball, Football, and Baseball stack up across the key dimensions of athletic performance.</p>
+  </div>
+</div>
+
+<section class="compare-table-section">
+  <div class="section-label">Full Breakdown</div>
+  <div class="section-title">THE COMPARISON TABLE</div>
+
+  <div class="sport-legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-lacrosse)"></div><div class="legend-name" style="color:var(--c-lacrosse)">Lacrosse</div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-soccer)"></div><div class="legend-name" style="color:var(--c-soccer)">Soccer</div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-basketball)"></div><div class="legend-name" style="color:var(--c-basketball)">Basketball</div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-football)"></div><div class="legend-name" style="color:var(--c-football)">Football</div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-baseball)"></div><div class="legend-name" style="color:var(--c-baseball)">Baseball</div></div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Trait</th>
+          <th class="col-lacrosse"><span class="sport-emoji">🥍</span>Lacrosse</th>
+          <th class="col-soccer"><span class="sport-emoji">⚽</span>Soccer</th>
+          <th class="col-basketball"><span class="sport-emoji">🏀</span>Basketball</th>
+          <th class="col-football"><span class="sport-emoji">🏈</span>Football</th>
+          <th class="col-baseball"><span class="sport-emoji">⚾</span>Baseball</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Endurance -->
+        <tr>
+          <td>Endurance</td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--c-lacrosse)"></div></div><div class="bar-val" style="color:var(--c-lacrosse)">8/10</div></div></td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:95%;background:var(--c-soccer)"></div></div><div class="bar-val" style="color:var(--c-soccer)">10/10</div></div></td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:70%;background:var(--c-basketball)"></div></div><div class="bar-val" style="color:var(--c-basketball)">7/10</div></div></td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:50%;background:var(--c-football)"></div></div><div class="bar-val" style="color:var(--c-football)">5/10</div></div></td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:30%;background:var(--c-baseball)"></div></div><div class="bar-val" style="color:var(--c-baseball)">3/10</div></div></td>
+        </tr>
+        <!-- Speed -->
+        <tr>
+          <td>Top Speed</td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:85%;background:var(--c-lacrosse)"></div></div><div class="bar-val" style="color:var(--c-lacrosse)">9/10</div></div></td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--c-soccer)"></div></div><div class="bar-val" style="color:var(--c-soccer)">8/10</div></div></td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:70%;background:var(--c-basketball)"></div></div><div class="bar-val" style="color:var(--c-basketball)">7/10</div></div></td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:90%;background:var(--c-football)"></div></div><div class="bar-val" style="color:var(--c-football)">9/10</div></div></td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:60%;background:var(--c-baseball)"></div></div><div class="bar-val" style="color:var(--c-baseball)">6/10</div></div></td>
+        </tr>
+        <!-- Contact -->
+        <tr>
+          <td>Contact Level</td>
+          <td><div class="stars">
+            <span class="star on" style="color:var(--c-lacrosse)">★</span><span class="star on" style="color:var(--c-lacrosse)">★</span><span class="star on" style="color:var(--c-lacrosse)">★</span><span class="star on" style="color:var(--c-lacrosse)">★</span><span class="star">★</span>
+          </div></td>
+          <td><div class="stars">
+            <span class="star on" style="color:var(--c-soccer)">★</span><span class="star on" style="color:var(--c-soccer)">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+          </div></td>
+          <td><div class="stars">
+            <span class="star on" style="color:var(--c-basketball)">★</span><span class="star on" style="color:var(--c-basketball)">★</span><span class="star on" style="color:var(--c-basketball)">★</span><span class="star">★</span><span class="star">★</span>
+          </div></td>
+          <td><div class="stars">
+            <span class="star on" style="color:var(--c-football)">★</span><span class="star on" style="color:var(--c-football)">★</span><span class="star on" style="color:var(--c-football)">★</span><span class="star on" style="color:var(--c-football)">★</span><span class="star on" style="color:var(--c-football)">★</span>
+          </div></td>
+          <td><div class="stars">
+            <span class="star on" style="color:var(--c-baseball)">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+          </div></td>
+        </tr>
+        <!-- Hand-Eye -->
+        <tr>
+          <td>Hand-Eye Coord.</td>
+          <td><div class="stars">
+            <span class="star on" style="color:var(--c-lacrosse)">★</span><span class="star on" style="color:var(--c-lacrosse)">★</span><span class="star on" style="color:var(--c-lacrosse)">★</span><span class="star on" style="color:var(--c-lacrosse)">★</span><span class="star on" style="color:var(--c-lacrosse)">★</span>
+          </div></td>
+          <td><div class="stars">
+            <span class="star on" style="color:var(--c-soccer)">★</span><span class="star on" style="color:var(--c-soccer)">★</span><span class="star on" style="color:var(--c-soccer)">★</span><span class="star">★</span><span class="star">★</span>
+          </div></td>
+          <td><div class="stars">
+            <span class="star on" style="color:var(--c-basketball)">★</span><span class="star on" style="color:var(--c-basketball)">★</span><span class="star on" style="color:var(--c-basketball)">★</span><span class="star on" style="color:var(--c-basketball)">★</span><span class="star">★</span>
+          </div></td>
+          <td><div class="stars">
+            <span class="star on" style="color:var(--c-football)">★</span><span class="star on" style="color:var(--c-football)">★</span><span class="star on" style="color:var(--c-football)">★</span><span class="star on" style="color:var(--c-football)">★</span><span class="star">★</span>
+          </div></td>
+          <td><div class="stars">
+            <span class="star on" style="color:var(--c-baseball)">★</span><span class="star on" style="color:var(--c-baseball)">★</span><span class="star on" style="color:var(--c-baseball)">★</span><span class="star on" style="color:var(--c-baseball)">★</span><span class="star on" style="color:var(--c-baseball)">★</span>
+          </div></td>
+        </tr>
+        <!-- Tactical IQ -->
+        <tr>
+          <td>Tactical IQ Required</td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:85%;background:var(--c-lacrosse)"></div></div><div class="bar-val" style="color:var(--c-lacrosse)">9/10</div></div></td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:85%;background:var(--c-soccer)"></div></div><div class="bar-val" style="color:var(--c-soccer)">9/10</div></div></td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--c-basketball)"></div></div><div class="bar-val" style="color:var(--c-basketball)">8/10</div></div></td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:95%;background:var(--c-football)"></div></div><div class="bar-val" style="color:var(--c-football)">10/10</div></div></td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:90%;background:var(--c-baseball)"></div></div><div class="bar-val" style="color:var(--c-baseball)">9/10</div></div></td>
+        </tr>
+        <!-- Strength -->
+        <tr>
+          <td>Functional Strength</td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:70%;background:var(--c-lacrosse)"></div></div><div class="bar-val" style="color:var(--c-lacrosse)">7/10</div></div></td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:60%;background:var(--c-soccer)"></div></div><div class="bar-val" style="color:var(--c-soccer)">6/10</div></div></td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:75%;background:var(--c-basketball)"></div></div><div class="bar-val" style="color:var(--c-basketball)">8/10</div></div></td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:95%;background:var(--c-football)"></div></div><div class="bar-val" style="color:var(--c-football)">10/10</div></div></td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--c-baseball)"></div></div><div class="bar-val" style="color:var(--c-baseball)">8/10</div></div></td>
+        </tr>
+        <!-- Agility -->
+        <tr>
+          <td>Agility</td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:90%;background:var(--c-lacrosse)"></div></div><div class="bar-val" style="color:var(--c-lacrosse)">9/10</div></div></td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:90%;background:var(--c-soccer)"></div></div><div class="bar-val" style="color:var(--c-soccer)">9/10</div></div></td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:95%;background:var(--c-basketball)"></div></div><div class="bar-val" style="color:var(--c-basketball)">10/10</div></div></td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:65%;background:var(--c-football)"></div></div><div class="bar-val" style="color:var(--c-football)">7/10</div></div></td>
+          <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:65%;background:var(--c-baseball)"></div></div><div class="bar-val" style="color:var(--c-baseball)">7/10</div></div></td>
+        </tr>
+        <!-- Team Size -->
+        <tr>
+          <td>Team Size (per side)</td>
+          <td style="color:var(--c-lacrosse);font-weight:700">10 players</td>
+          <td style="color:var(--c-soccer);font-weight:700">11 players</td>
+          <td style="color:var(--c-basketball);font-weight:700">5 players</td>
+          <td style="color:var(--c-football);font-weight:700">11 players</td>
+          <td style="color:var(--c-baseball);font-weight:700">9 players</td>
+        </tr>
+        <!-- Game length -->
+        <tr>
+          <td>Avg. Game Length</td>
+          <td style="color:var(--c-lacrosse);font-weight:700">60 min</td>
+          <td style="color:var(--c-soccer);font-weight:700">90 min</td>
+          <td style="color:var(--c-basketball);font-weight:700">48 min</td>
+          <td style="color:var(--c-football);font-weight:700">60 min</td>
+          <td style="color:var(--c-baseball);font-weight:700">~3 hrs</td>
+        </tr>
+        <!-- Scoring -->
+        <tr>
+          <td>Avg. Score (per team)</td>
+          <td style="color:var(--c-lacrosse);font-weight:700">~10 goals</td>
+          <td style="color:var(--c-soccer);font-weight:700">~1.5 goals</td>
+          <td style="color:var(--c-basketball);font-weight:700">~110 pts</td>
+          <td style="color:var(--c-football);font-weight:700">~22 pts</td>
+          <td style="color:var(--c-baseball);font-weight:700">~4.5 runs</td>
+        </tr>
+        <!-- Equipment -->
+        <tr>
+          <td>Key Equipment</td>
+          <td><div class="tag-cell"><span class="tag" style="background:rgba(184,245,58,0.1);color:var(--c-lacrosse)">Stick</span><span class="tag" style="background:rgba(184,245,58,0.1);color:var(--c-lacrosse)">Helmet</span><span class="tag" style="background:rgba(184,245,58,0.1);color:var(--c-lacrosse)">Pads</span></div></td>
+          <td><div class="tag-cell"><span class="tag" style="background:rgba(74,158,255,0.1);color:var(--c-soccer)">Cleats</span><span class="tag" style="background:rgba(74,158,255,0.1);color:var(--c-soccer)">Shinguards</span></div></td>
+          <td><div class="tag-cell"><span class="tag" style="background:rgba(255,122,47,0.1);color:var(--c-basketball)">Shoes</span><span class="tag" style="background:rgba(255,122,47,0.1);color:var(--c-basketball)">Ball</span></div></td>
+          <td><div class="tag-cell"><span class="tag" style="background:rgba(255,68,102,0.1);color:var(--c-football)">Helmet</span><span class="tag" style="background:rgba(255,68,102,0.1);color:var(--c-football)">Pads</span><span class="tag" style="background:rgba(255,68,102,0.1);color:var(--c-football)">Cleats</span></div></td>
+          <td><div class="tag-cell"><span class="tag" style="background:rgba(240,192,64,0.1);color:var(--c-baseball)">Bat</span><span class="tag" style="background:rgba(240,192,64,0.1);color:var(--c-baseball)">Glove</span><span class="tag" style="background:rgba(240,192,64,0.1);color:var(--c-baseball)">Helmet</span></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="bar-chart-section">
+  <div class="section-label">Visual Analysis</div>
+  <div class="section-title">ATHLETE PROFILES</div>
+  <div class="chart-grid">
+    <div class="chart-item">
+      <div class="chart-title">Overall Athletic Demand</div>
+      <div class="chart-bars">
+        <div class="chart-row">
+          <div class="chart-sport-name" style="color:var(--c-lacrosse)">Lacrosse</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:88%;background:var(--c-lacrosse)"></div></div>
+          <div class="chart-pct" style="color:var(--c-lacrosse)">88%</div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-sport-name" style="color:var(--c-soccer)">Soccer</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:85%;background:var(--c-soccer)"></div></div>
+          <div class="chart-pct" style="color:var(--c-soccer)">85%</div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-sport-name" style="color:var(--c-basketball)">Basketball</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:80%;background:var(--c-basketball)"></div></div>
+          <div class="chart-pct" style="color:var(--c-basketball)">80%</div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-sport-name" style="color:var(--c-football)">Football</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:92%;background:var(--c-football)"></div></div>
+          <div class="chart-pct" style="color:var(--c-football)">92%</div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-sport-name" style="color:var(--c-baseball)">Baseball</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:58%;background:var(--c-baseball)"></div></div>
+          <div class="chart-pct" style="color:var(--c-baseball)">58%</div>
+        </div>
+      </div>
+    </div>
+    <div class="chart-item">
+      <div class="chart-title">Skill Complexity Rating</div>
+      <div class="chart-bars">
+        <div class="chart-row">
+          <div class="chart-sport-name" style="color:var(--c-lacrosse)">Lacrosse</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:95%;background:var(--c-lacrosse)"></div></div>
+          <div class="chart-pct" style="color:var(--c-lacrosse)">95%</div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-sport-name" style="color:var(--c-soccer)">Soccer</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:78%;background:var(--c-soccer)"></div></div>
+          <div class="chart-pct" style="color:var(--c-soccer)">78%</div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-sport-name" style="color:var(--c-basketball)">Basketball</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:82%;background:var(--c-basketball)"></div></div>
+          <div class="chart-pct" style="color:var(--c-basketball)">82%</div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-sport-name" style="color:var(--c-football)">Football</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:89%;background:var(--c-football)"></div></div>
+          <div class="chart-pct" style="color:var(--c-football)">89%</div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-sport-name" style="color:var(--c-baseball)">Baseball</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:91%;background:var(--c-baseball)"></div></div>
+          <div class="chart-pct" style="color:var(--c-baseball)">91%</div>
+        </div>
+      </div>
+    </div>
+    <div class="chart-item">
+      <div class="chart-title">Miles Run Per Game (Avg.)</div>
+      <div class="chart-bars">
+        <div class="chart-row">
+          <div class="chart-sport-name" style="color:var(--c-lacrosse)">Lacrosse</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:55%;background:var(--c-lacrosse)"></div></div>
+          <div class="chart-pct" style="color:var(--c-lacrosse)">5.5 mi</div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-sport-name" style="color:var(--c-soccer)">Soccer</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:70%;background:var(--c-soccer)"></div></div>
+          <div class="chart-pct" style="color:var(--c-soccer)">7+ mi</div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-sport-name" style="color:var(--c-basketball)">Basketball</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:25%;background:var(--c-basketball)"></div></div>
+          <div class="chart-pct" style="color:var(--c-basketball)">2.5 mi</div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-sport-name" style="color:var(--c-football)">Football</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:15%;background:var(--c-football)"></div></div>
+          <div class="chart-pct" style="color:var(--c-football)">1.5 mi</div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-sport-name" style="color:var(--c-baseball)">Baseball</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:5%;background:var(--c-baseball)"></div></div>
+          <div class="chart-pct" style="color:var(--c-baseball)">~0.5 mi</div>
+        </div>
+      </div>
+    </div>
+    <div class="chart-item">
+      <div class="chart-title">Youth Participation Growth (US)</div>
+      <div class="chart-bars">
+        <div class="chart-row">
+          <div class="chart-sport-name" style="color:var(--c-lacrosse)">Lacrosse</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:93%;background:var(--c-lacrosse)"></div></div>
+          <div class="chart-pct" style="color:var(--c-lacrosse)">+93%</div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-sport-name" style="color:var(--c-soccer)">Soccer</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:28%;background:var(--c-soccer)"></div></div>
+          <div class="chart-pct" style="color:var(--c-soccer)">+28%</div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-sport-name" style="color:var(--c-basketball)">Basketball</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:15%;background:var(--c-basketball)"></div></div>
+          <div class="chart-pct" style="color:var(--c-basketball)">+15%</div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-sport-name" style="color:var(--c-football)">Football</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:8%;background:var(--c-football)"></div></div>
+          <div class="chart-pct" style="color:var(--c-football)">-8%</div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-sport-name" style="color:var(--c-baseball)">Baseball</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:12%;background:var(--c-baseball)"></div></div>
+          <div class="chart-pct" style="color:var(--c-baseball)">-12%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section style="background:var(--bg)">
+  <div class="section-label">Body on the Line</div>
+  <div class="section-title">CONTACT LEVEL</div>
+  <div class="contact-grid">
+    <div class="contact-card" style="border-color:rgba(184,245,58,0.25)">
+      <div class="contact-emoji">🥍</div>
+      <div class="contact-sport" style="color:var(--c-lacrosse)">Lacrosse</div>
+      <div class="contact-level level-high">High Contact</div>
+      <div class="contact-desc">Full body checks, stick checks, and physical battles for ground balls. Helmets and pads are mandatory. Contact is regulated but central to the game.</div>
+    </div>
+    <div class="contact-card" style="border-color:rgba(74,158,255,0.25)">
+      <div class="contact-emoji">⚽</div>
+      <div class="contact-sport" style="color:var(--c-soccer)">Soccer</div>
+      <div class="contact-level level-low">Low Contact</div>
+      <div class="contact-desc">Mostly non-contact with tackling allowed below the waist. Excessive physicality draws fouls. Relies more on endurance and positioning than physical confrontation.</div>
+    </div>
+    <div class="contact-card" style="border-color:rgba(255,122,47,0.25)">
+      <div class="contact-emoji">🏀</div>
+      <div class="contact-sport" style="color:var(--c-basketball)">Basketball</div>
+      <div class="contact-level level-med">Med Contact</div>
+      <div class="contact-desc">Contact occurs constantly but is penalized heavily with fouls. Physical play in the paint and screens off ball are strategic contact forms in basketball.</div>
+    </div>
+    <div class="contact-card" style="border-color:rgba(255,68,102,0.25)">
+      <div class="contact-emoji">🏈</div>
+      <div class="contact-sport" style="color:var(--c-football)">Football</div>
+      <div class="contact-level level-high">Extreme Contact</div>
+      <div class="contact-desc">Full-speed collisions on every single play. The most physically brutal team sport in the world — players absorb thousands of impacts per season.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">PLAYBOOK</div>
+  <ul class="footer-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="sports.html">Sports</a></li>
+    <li><a href="comparison.html">Compare</a></li>
+    <li><a href="simulator.html">Lab</a></li>
+  </ul>
+  <div style="font-size:11px; letter-spacing:2px; text-transform:uppercase; opacity:0.25;">AP CSP Project</div>
+</footer>
+
+</body>
+</html>
